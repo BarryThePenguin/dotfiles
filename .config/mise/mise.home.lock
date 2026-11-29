@@ -50,20 +50,20 @@ checksum = "sha256:5882caa6c9b7ab7adb06f23ec1894ac5bec0b1a5df1195157f75829a0d3cb
 url = "https://dl.deno.land/release/v2.9.8/deno-aarch64-apple-darwin.zip"
 
 [[tools.flux-operator]]
-version = "0.63.0"
+version = "0.63.1"
 backend = "aqua:controlplaneio-fluxcd/flux-operator"
-specifiers = ["0.63.0"]
+specifiers = ["0.63.1"]
 
 [tools.flux-operator."platforms.linux-x64"]
-checksum = "sha256:118e36ea1a16e99d0f94b7784b3a039f14085f9c866eb33fe3372e75d66e52e8"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.63.0/flux-operator_0.63.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/772075119"
+checksum = "sha256:7b714410401138cc1e7ceee34656f9b740b8347827870692d5bf5bac0cea6585"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.63.1/flux-operator_0.63.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/778900326"
 provenance = "github-attestations"
 
 [tools.flux-operator."platforms.macos-arm64"]
-checksum = "sha256:b270847a513fe41e1107a04e6dc0cb3e9d85834fbef2b6b3af18f992971e008e"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.63.0/flux-operator_0.63.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/772075122"
+checksum = "sha256:cdb70b08d45bd2b1a87122994e737311effa67190a1fc69b7ea23fb6d1a298f7"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.63.1/flux-operator_0.63.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/778900324"
 provenance = "github-attestations"
 
 [[tools."github:SigNoz/signoz-mcp-server"]]
