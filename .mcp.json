@@ -12,6 +12,24 @@
 			"headers": {
 				"Authorization": "Bearer ${NOGON__APP__ACCESS_TOKEN}"
 			}
+		},
+		"signoz": {
+			"type": "stdio",
+			"command": "signoz-mcp-server",
+			"args": [],
+			"tools": ["*"],
+			"env": {
+				"SIGNOZ_URL": "http://localhost:8080"
+			}
+		},
+		"todoist": {
+			"type": "stdio",
+			"command": "doist-mcp",
+			"args": [],
+			"tools": ["*"],
+			"env": {
+				"TODOIST_RC_DIR": "/Users/jonno/src/btp/dotfiles"
+			}
 		}
 	}
 }

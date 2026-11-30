@@ -1,21 +1,4 @@
 {
-	"servers": {
-		"todoist": {
-			"type": "stdio",
-			"command": "doist-mcp",
-			"args": [],
-			"env": {
-				"TODOIST_RC_DIR": "/Users/jonno/src/btp/dotfiles"
-			}
-		},
-		"signoz": {
-			"type": "stdio",
-			"command": "signoz-mcp-server",
-			"args": [],
-			"env": {
-				"SIGNOZ_URL": "http://localhost:8080"
-			}
-		}
-	},
+	"servers": {},
 	"inputs": []
 }
