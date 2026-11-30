@@ -198,6 +198,17 @@ url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-arm64"
 url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012783"
 provenance = "github-attestations"
 
+[[tools.kopia]]
+version = "0.23.1"
+backend = "aqua:kopia/kopia"
+specifiers = ["0.23.1"]
+
+[tools.kopia."platforms.macos-arm64"]
+checksum = "sha256:19e6ed637221f4dfd46a46e978ec4c509c386b522d746db2cd6762b217478111"
+checksum_source = "mise-versions"
+url = "https://github.com/kopia/kopia/releases/download/v0.23.1/kopia-0.23.1-macOS-arm64.tar.gz"
+url_api = "https://api.github.com/repos/kopia/kopia/releases/assets/448730947"
+
 [[tools.kubectl]]
 version = "1.37.0"
 backend = "aqua:kubernetes/kubernetes/kubectl"
@@ -373,8 +384,8 @@ backend = "npm:typescript-language-server"
 specifiers = ["6.1.0"]
 
 [[tools.opencode]]
-version = "2.4.1"
-aube = { path = "locks/opencode/2.4.1~009061c2", digest = "sha256:b9fc4e48974771958bd8f4b11f0f2e33467c5330f543017ccdb89513462b9dca" }
+version = "2.4.3"
+aube = { path = "locks/opencode/2.4.3~009061c2", digest = "sha256:5da9f96e12887bd64fae07f2740d8f28a8dc1d469eff6d9bdb81f05afe3a7634" }
 backend = "npm:@opencode/cli"
 specifiers = ["latest"]
 
