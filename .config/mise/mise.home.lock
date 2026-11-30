@@ -154,8 +154,8 @@ allow_low_downloads = "true"
 repository = "github.com/anomalyco/browse"
 
 [[tools.opencode]]
-version = "2.4.1"
-aube = { path = "locks/mise.home/opencode/2.4.1~009061c2", digest = "sha256:b9fc4e48974771958bd8f4b11f0f2e33467c5330f543017ccdb89513462b9dca" }
+version = "2.4.2"
+aube = { path = "locks/mise.home/opencode/2.4.2~009061c2", digest = "sha256:e2c041c208838433713c3f73ff7c42a6447e32b5f2d0cefdc7aee3697b8804ff" }
 backend = "npm:@opencode/cli"
 specifiers = ["latest"]
 
