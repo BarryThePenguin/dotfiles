@@ -33,20 +33,21 @@ checksum = "sha256:74e38ab8a592b635d7b0ae85e6f33cb1ceba79ce19c112d425cbbf535e607
 url = "https://awscli.amazonaws.com/AWSCLIV2-2.42.1.pkg"
 
 [[tools.claude-code]]
-version = "2.1.331"
+version = "2.1.332"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude-code."platforms.linux-x64"]
-checksum = "sha256:9f5a726b25eb1d3b7d04082eb12f308c834edbfad66ad6292fffb88856b53f1f"
+checksum = "sha256:cab5bc60de00f7238b7974d281db4c177385490744ee44b329f6509e1606ca3c"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.331/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/784084543"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036647"
 
 [tools.claude-code."platforms.macos-arm64"]
-checksum = "sha256:bed0f99361aaa41932d6d893eef35b02133b7a652e4c1dd845907bdb67908f82"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.331/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/784084261"
+checksum = "sha256:96d9c674ec1da19b96d1f143129f1a032f65b5991421aeac8d2f1bd4c3881c69"
+checksum_source = "mise-versions"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036291"
 
 [[tools.codex]]
 version = "0.172.0"
@@ -163,50 +164,11 @@ url = "https://cli.coderabbit.ai/releases/0.9.0/coderabbit-linux-x64.zip"
 checksum = "blake3:7549435d582efb74fcb3ddffb171fb22c94eaaff0fd31d84f6b68108eb8cad16"
 url = "https://cli.coderabbit.ai/releases/0.9.0/coderabbit-darwin-arm64.zip"
 
-[[tools.kubectl]]
-version = "1.37.0"
-backend = "aqua:kubernetes/kubernetes/kubectl"
-specifiers = ["1.37.0"]
-
-[tools.kubectl."platforms.linux-x64"]
-checksum = "sha256:6129359f4e1f3848a5572ccb0b26cf28b8ca08cef38c95a765b2f64a2c961a2f"
-url = "https://dl.k8s.io/v1.37.0/bin/linux/amd64/kubectl"
-
-[tools.kubectl."platforms.macos-arm64"]
-checksum = "sha256:583beedaebe422e71d3f1a96acef8b1fef86ea2f09a45ad01aa6c9ce287c1380"
-url = "https://dl.k8s.io/v1.37.0/bin/darwin/arm64/kubectl"
-
-[[tools.kubelogin]]
-version = "1.36.4"
-backend = "aqua:int128/kubelogin"
-specifiers = ["1.36.4"]
-
-[tools.kubelogin."platforms.linux-x64"]
-checksum = "sha256:9e8baeb4905d35a301304af2548324997add512fe94ab20e65993d167212bf85"
-checksum_source = "mise-versions"
-url = "https://github.com/int128/kubelogin/releases/download/v1.36.4/kubelogin_linux_amd64.zip"
-url_api = "https://api.github.com/repos/int128/kubelogin/releases/assets/545423188"
-
-[tools.kubelogin."platforms.macos-arm64"]
-checksum = "sha256:5aa470d059a9672d732439474678ac05a0de5623ad3af54966b8fe1ac7df4254"
-checksum_source = "mise-versions"
-url = "https://github.com/int128/kubelogin/releases/download/v1.36.4/kubelogin_darwin_arm64.zip"
-url_api = "https://api.github.com/repos/int128/kubelogin/releases/assets/545423629"
-
 [[tools."npm:@augmentcode/auggie"]]
 version = "1.2.3"
 aube = { path = "locks/mise.work/npm-augmentcode-auggie/1.2.3", digest = "sha256:52055bc3648c52bb159226f517b5a6620e08b99fd043bc8bad4f924a4925f174" }
 backend = "npm:@augmentcode/auggie"
 specifiers = ["1.2.3"]
-
-[[tools.opencode]]
-version = "2.4.1"
-aube = { path = "locks/mise.work/opencode/2.4.1~009061c2", digest = "sha256:b9fc4e48974771958bd8f4b11f0f2e33467c5330f543017ccdb89513462b9dca" }
-backend = "npm:@opencode/cli"
-specifiers = ["latest"]
-
-[tools.opencode.options]
-allow_builds = '["@opencode/cli"]'
 
 [[tools.twg]]
 version = "1.4.6"
@@ -223,6 +185,6 @@ url = "https://teamwork-graph.atlassian.com/cli/twg-darwin-arm64-v1.4.6"
 
 [[tools.viteplus]]
 version = "1.8.0"
-aube = { path = "locks/mise.work/viteplus/1.8.0", digest = "sha256:4fd3c66019fd2bfe410967105576313a260d5113ada04e8198585754baf387bd" }
+aube = { path = "locks/mise.work/viteplus/1.8.0", digest = "sha256:bd41d825807785bf457340ccf9956cbd0bdbc68c0ef71e063f0d33fe43f67383" }
 backend = "npm:vite-plus"
 specifiers = ["1.8.0"]
