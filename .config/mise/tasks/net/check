@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="Probe laptop network + clusters; run FIRST when any tool fails (laptop slept)"
-#MISE tools={ kubectl = "1.37.0", kubelogin = "1.36.4" }
 #MISE env={ NET_CHECK_CONTEXTS = "cozylab-readonly kubernetes-homelab" }
 
 # --- net: laptop/cluster reachability (post-sleep failures) ---
