@@ -1,5 +1,5 @@
-amends "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Builtins.pkl"
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 // Using a coding agent? See https://hk.jdx.dev/agents
 
 local linters = new Mapping<String, Step> {
