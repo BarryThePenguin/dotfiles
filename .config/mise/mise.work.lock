@@ -67,21 +67,21 @@ url = "https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-pac
 url_api = "https://api.github.com/repos/openai/codex/releases/assets/785021808"
 
 [[tools.databricks-cli]]
-version = "v1.27.0"
+version = "v1.28.0"
 backend = "aqua:databricks/cli"
-specifiers = ["v1.27.0"]
+specifiers = ["v1.28.0"]
 
 [tools.databricks-cli."platforms.linux-x64"]
-checksum = "sha256:9e80f9de62c38b29c128ef47a44a1d890cd3a9091407fdc5b10406133f0f15c5"
+checksum = "sha256:49683fdc46186193c21e6bbc33005edac43d90211577358d193596534bc832dd"
 checksum_source = "mise-versions"
-url = "https://github.com/databricks/cli/releases/download/v1.27.0/databricks_cli_1.27.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/databricks/cli/releases/assets/767107630"
+url = "https://github.com/databricks/cli/releases/download/v1.28.0/databricks_cli_1.28.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/databricks/cli/releases/assets/787457225"
 
 [tools.databricks-cli."platforms.macos-arm64"]
-checksum = "sha256:0fe8a824985343f62a2fe39bcef2a4c5f3cbc7aadf231364c8b41b7ebaa162b4"
+checksum = "sha256:cff826c52b5b0fbccd40ed2f62d34d4f285a1a976ec9883814d195d336abd218"
 checksum_source = "mise-versions"
-url = "https://github.com/databricks/cli/releases/download/v1.27.0/databricks_cli_1.27.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/databricks/cli/releases/assets/767107590"
+url = "https://github.com/databricks/cli/releases/download/v1.28.0/databricks_cli_1.28.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/databricks/cli/releases/assets/787457178"
 
 [[tools.dotnet]]
 version = "11.0.100"
