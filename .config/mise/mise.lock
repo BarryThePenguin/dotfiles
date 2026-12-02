@@ -365,15 +365,15 @@ url = "https://github.com/earendil-works/pi/releases/download/v1.6.0/pi-darwin-a
 url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/771562449"
 
 [[tools.podman]]
-version = "6.2.0"
+version = "6.2.1"
 backend = "github:podman-container-tools/podman"
-specifiers = ["v6.2.0"]
+specifiers = ["v6.2.1"]
 
 [tools.podman."platforms.macos-arm64"]
-checksum = "sha256:34b4a24e2a749d1ad5e2edacaf01efcf2c2cc89175e5db8c953fd46ba663d17e"
+checksum = "sha256:c53ea525e5e902dd02bd0382299b6742c0ebc1955f38853e64a16290da9127ba"
 checksum_source = "mise-versions"
-url = "https://github.com/podman-container-tools/podman/releases/download/v6.2.0/podman-remote-release-darwin_arm64.zip"
-url_api = "https://api.github.com/repos/podman-container-tools/podman/releases/assets/732770385"
+url = "https://github.com/podman-container-tools/podman/releases/download/v6.2.1/podman-remote-release-darwin_arm64.zip"
+url_api = "https://api.github.com/repos/podman-container-tools/podman/releases/assets/788054958"
 
 [[tools.python]]
 version = "3.15.2"
