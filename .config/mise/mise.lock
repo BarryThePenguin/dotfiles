@@ -117,18 +117,18 @@ url = "https://github.com/asciimoo/nogon/releases/download/v0.22.0/nogon_0.22.0_
 url_api = "https://api.github.com/repos/asciimoo/nogon/releases/assets/766853470"
 
 [[tools."github:open-telemetry/opentelemetry-collector-releases"]]
-version = "0.165.0"
+version = "0.166.0"
 backend = "github:open-telemetry/opentelemetry-collector-releases"
-specifiers = ["v0.165.0"]
+specifiers = ["v0.166.0"]
 
 [tools."github:open-telemetry/opentelemetry-collector-releases".options]
 matching_regex = "^otelcol-contrib_"
 
 [tools."github:open-telemetry/opentelemetry-collector-releases"."platforms.macos-arm64"]
-checksum = "sha256:f9a0ed310e9beeb0fabca9d9c24bd0d3467f6339e3207710dbd66a6adf1298f6"
+checksum = "sha256:b7d9e47c0a09572eebc314ddebcea8773608bd3910d06164c57eb46bbc09adad"
 checksum_source = "mise-versions"
-url = "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.165.0/otelcol-contrib_0.165.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/open-telemetry/opentelemetry-collector-releases/releases/assets/719711786"
+url = "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.166.0/otelcol-contrib_0.166.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/open-telemetry/opentelemetry-collector-releases/releases/assets/790745396"
 
 [[tools."github:woodpecker-ci/woodpecker"]]
 version = "3.20.1"
