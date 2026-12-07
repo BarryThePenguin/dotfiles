@@ -33,38 +33,36 @@ checksum = "sha256:68a7e13398224aebd7b597d7b80eb8b8bfb9fd4a16b2a0bc1e4ac2d3904b5
 url = "https://awscli.amazonaws.com/AWSCLIV2-2.42.6.pkg"
 
 [[tools.claude-code]]
-version = "2.1.332"
+version = "2.1.337"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude-code."platforms.linux-x64"]
-checksum = "sha256:cab5bc60de00f7238b7974d281db4c177385490744ee44b329f6509e1606ca3c"
+checksum = "sha256:9aabbc5c3ee3c6e3bc2af573ee547ce209f6d5d763cf27096693d6da6b9bd978"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036647"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/833128892"
 
 [tools.claude-code."platforms.macos-arm64"]
-checksum = "sha256:96d9c674ec1da19b96d1f143129f1a032f65b5991421aeac8d2f1bd4c3881c69"
-checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036291"
+checksum = "sha256:707bc55bcef0f89d7d91e1c8c70184154f626d75b1a35927b434d2e551bc5af8"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/833128443"
 
 [[tools.codex]]
-version = "0.172.0"
+version = "0.174.0"
 backend = "aqua:openai/codex"
 specifiers = ["latest"]
 
 [tools.codex."platforms.linux-x64"]
-checksum = "sha256:63e3b00065ed7f62166d0522e17f663cb866a31d80d03e63365482ed34a1d991"
+checksum = "sha256:c354d08714521549f1b7f68de00c1eceab1672ef621f421e803ba056a7a51013"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/785031494"
+url = "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/830027365"
 
 [tools.codex."platforms.macos-arm64"]
-checksum = "sha256:0970016d48209a09c4039139629ed79b4a31c5e3d864e792c043419d98fa6466"
-checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-package-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/785021808"
+checksum = "sha256:60613f4f92d319ffc3065b8c07bb1339069eaec7b8e29050c69aed1f59224ef5"
+url = "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/830019825"
 
 [[tools.databricks-cli]]
 version = "v1.28.0"
@@ -188,3 +186,6 @@ version = "1.9.0"
 aube = { path = "locks/mise.work/viteplus/1.9.0", digest = "sha256:0ebf13a26bd4792164077a97e67cb8d9089ef4655e75fe630f11486e53b74af2" }
 backend = "npm:vite-plus"
 specifiers = ["1.9.0"]
+
+[tools.viteplus.provenance]
+repository = "github.com/voidzero-dev/vite-plus"

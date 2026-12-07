@@ -246,10 +246,10 @@ backend = "npm:@btp/catalogue"
 specifiers = ["2.0.0"]
 
 [[tools."npm:@btp/catalogue-mcp"]]
-version = "2.0.0"
-aube = { path = "locks/npm-btp-catalogue-mcp/2.0.0", digest = "sha256:7f980c2d152529364c650e3aebb9b54a8cf943835fe94c577c87b1f864f7837b" }
+version = "2.0.1"
+aube = { path = "locks/npm-btp-catalogue-mcp/2.0.1", digest = "sha256:b6209155cf737bf5c36128d97ee026b9beb1124e4ff9ed0e2452d2b12914f2a2" }
 backend = "npm:@btp/catalogue-mcp"
-specifiers = ["2.0.0"]
+specifiers = ["2.0.1"]
 
 [[tools."npm:@btp/ci-cli"]]
 version = "1.1.1"
@@ -288,10 +288,10 @@ backend = "npm:@btp/issue-tools-claude"
 specifiers = ["1.2.0"]
 
 [[tools."npm:@btp/jev"]]
-version = "1.0.0"
-aube = { path = "locks/npm-btp-jev/1.0.0", digest = "sha256:ad9e0ed37f6325f8b87b0351ace820240662e8b96d94a35fbe00e808856b0606" }
+version = "1.0.1"
+aube = { path = "locks/npm-btp-jev/1.0.1", digest = "sha256:c0977c28343580b738637354fe27de0b3b76acc3c8f13837e7b393a1b7f3a87f" }
 backend = "npm:@btp/jev"
-specifiers = ["1.0.0"]
+specifiers = ["1.0.1"]
 
 [[tools."npm:@btp/mq-cli"]]
 version = "1.0.0"
@@ -324,10 +324,10 @@ backend = "npm:@btp/opencode-go-usage"
 specifiers = ["1.0.0"]
 
 [[tools."npm:@btp/skills-cli"]]
-version = "1.2.1"
-aube = { path = "locks/npm-btp-skills-cli/1.2.1", digest = "sha256:ca907cd9a86bbc8418f81117c468ffcfadf0ce22b9af25ca755bf0702c3f61d4" }
+version = "1.2.2"
+aube = { path = "locks/npm-btp-skills-cli/1.2.2", digest = "sha256:dd0520f7eb303cd92493b2cbb5c93fe6a82d1beed36d1903c9762026de2dffa3" }
 backend = "npm:@btp/skills-cli"
-specifiers = ["1.2.1"]
+specifiers = ["1.2.2"]
 
 [[tools."npm:@typespec/compiler"]]
 version = "1.18.0"
