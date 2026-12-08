@@ -20,17 +20,17 @@ url_api = "https://api.github.com/repos/microsoft/aspire/releases/assets/7619554
 provenance = "github-attestations"
 
 [[tools.aws-cli]]
-version = "2.43.0"
+version = "2.43.1"
 backend = "aqua:aws/aws-cli"
-specifiers = ["2.43.0"]
+specifiers = ["2.43.1"]
 
 [tools.aws-cli."platforms.linux-x64"]
-checksum = "sha256:91b692b02a6af590e5690a969703f5eac42cacd68b982b939570b9d91841247b"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.0.zip"
+checksum = "sha256:7ba41eb459de9fcb6a631e4b3174d343f36db868e83932b1e14f1df87d9e34d7"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.1.zip"
 
 [tools.aws-cli."platforms.macos-arm64"]
-checksum = "sha256:458855d5a11dd0fd0d431b5a290dbbac9433d09b71f75be704035978b4ae0c0b"
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.0.pkg"
+checksum = "sha256:9572d606a47fe3eeac2de0feee774451058dc83eac42531908186b1ed8b29ab0"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.1.pkg"
 
 [[tools.claude-code]]
 version = "2.1.337"
