@@ -1,0 +1,92 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@opencode/browse':
+        specifier: 0.3.1
+        version: 0.3.1
+
+packages:
+
+  '@opencode/browse-darwin-arm64@0.3.1':
+    resolution: {integrity: sha512-7lL6MyJfQNm/0N4lFDm2uOSm5wQTknVurOQ+CpNiiL4kQaW5ELUv1ycTxE8gzdPKXcJ2Ove5eqcj18mr8uksNA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@opencode/browse-darwin-x64@0.3.1':
+    resolution: {integrity: sha512-8D663FjD4I3NRUk0x66Tl6VnGa3S16a3bZJ+VrE1DCFbeLXUOvJ+Nbs0WwwO4qCwI9lOsLS0ujHTCwVejTwsNQ==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@opencode/browse-linux-arm64-musl@0.3.1':
+    resolution: {integrity: sha512-ShSMcRNFzY+PVdnLt9+P5Rzy+lV06tsmrrV/4iyFR9ey41Fh+r20f3hEXK9AdQnjs13MV63Jv7Vb6FRm9pP0OA==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@opencode/browse-linux-arm64@0.3.1':
+    resolution: {integrity: sha512-gm9NlROIQdzYbxydiPG0tiu17et/noENYzDTRABMw7gWFx15JynGy0POVDItH77Oj56+vsTx0ihfT5lD1MLCdg==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@opencode/browse-linux-x64-musl@0.3.1':
+    resolution: {integrity: sha512-q617e/JLBWiLA+3AoGhvW2CzsUjxbgSFHzdHUsWJuiW9rkVlNhcXabAcS60xmfl9gxSHWLoJMVs4ZpE8dZquIQ==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@opencode/browse-linux-x64@0.3.1':
+    resolution: {integrity: sha512-bVPL/X5FAm3i4Qf4Mm83cSaxn6eZjgbA102nK9P2FLaHmVwI/LRFtM4mXP8kMwXNwuWOrSBXQ7unp/6WlIswZw==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@opencode/browse-windows-x64@0.3.1':
+    resolution: {integrity: sha512-0B3ZMuPNr2gWpbBmuzqI01IhEPjGyK+ED1Bs4zojGELPn0ttfyOzBeTH5+1ICebnvZsPOdk7P3TMlzrWeQ8/kw==}
+    cpu: [x64]
+    os: [win32]
+
+  '@opencode/browse@0.3.1':
+    resolution: {integrity: sha512-p57HX7SGAP5mi0qeHpdQrA/i6gQ7efbqlPdgejiMatqd9isIjdLaXyGSFeDN32tUhod4NXuqFSeAjoBnlgR25A==}
+    engines: {node: '>=22'}
+    hasBin: true
+
+snapshots:
+
+  '@opencode/browse-darwin-arm64@0.3.1':
+    optional: true
+
+  '@opencode/browse-darwin-x64@0.3.1':
+    optional: true
+
+  '@opencode/browse-linux-arm64-musl@0.3.1':
+    optional: true
+
+  '@opencode/browse-linux-arm64@0.3.1':
+    optional: true
+
+  '@opencode/browse-linux-x64-musl@0.3.1':
+    optional: true
+
+  '@opencode/browse-linux-x64@0.3.1':
+    optional: true
+
+  '@opencode/browse-windows-x64@0.3.1':
+    optional: true
+
+  '@opencode/browse@0.3.1':
+    optionalDependencies:
+      '@opencode/browse-darwin-arm64': 0.3.1
+      '@opencode/browse-darwin-x64': 0.3.1
+      '@opencode/browse-linux-arm64': 0.3.1
+      '@opencode/browse-linux-arm64-musl': 0.3.1
+      '@opencode/browse-linux-x64': 0.3.1
+      '@opencode/browse-linux-x64-musl': 0.3.1
+      '@opencode/browse-windows-x64': 0.3.1
