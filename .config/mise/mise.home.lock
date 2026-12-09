@@ -3,21 +3,21 @@
 lockfile_version = 5
 
 [[tools.copilot]]
-version = "v1.0.118"
+version = "v1.0.119"
 backend = "aqua:github/copilot-cli"
-specifiers = ["v1.0.118"]
+specifiers = ["v1.0.119"]
 
 [tools.copilot."platforms.linux-x64"]
-checksum = "sha256:71d6821a726f2ed911a5faecf5f8b26e9a288a6d31a8d6dfeae404177c3a33d7"
+checksum = "sha256:196e9265e0cc37308c99b9286244833bdc82db572284595b2ff08969fa745fce"
 checksum_source = "mise-versions"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/817355820"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.119/copilot-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/822232840"
 
 [tools.copilot."platforms.macos-arm64"]
-checksum = "sha256:f7368a2a2142b174a5d9cc8b400aff124032a03399fcd19ae0379ec9e8c3ca9e"
+checksum = "sha256:82190f6ef0b302002a32d3edbe9346e37920da3792b54f739a1eb0b49f726bb0"
 checksum_source = "mise-versions"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/817355497"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.119/copilot-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/822232532"
 
 [[tools.cosign]]
 version = "3.1.6"
