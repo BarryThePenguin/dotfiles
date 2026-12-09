@@ -60,7 +60,7 @@ stderr_path = "~/Library/Logs/life-sync.err.log"
 [tools]
 "github:SigNoz/signoz-mcp-server" = "v1.0.1"
 "npm:@opencode/browse" = { version = "0.3.1", allow_low_downloads = true }
-copilot = "v1.0.118"
+copilot = "v1.0.119"
 cosign = "3.1.6"
 deno = "2.9.8"
 flux-operator = "0.64.0"
