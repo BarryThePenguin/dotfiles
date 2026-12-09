@@ -23,6 +23,10 @@ OTEL_EXPORTER_OTLP_TIMEOUT = "500"
 "npm:@btp/mq-mcp" = "1.0.0"
 "npm:@btp/onix" = "1.0.1"
 "npm:@btp/opencode-go-usage" = "1.0.0"
+"npm:@btp/review-claude" = "1.0.0"
+"npm:@btp/review-codex" = "1.0.0"
+"npm:@btp/review-mcp" = "1.0.0"
+"npm:@btp/review-opencode" = "1.0.0"
 "npm:@btp/skills-cli" = "1.2.2"
 "npm:@typespec/compiler" = { version = "1.18.0", os = ["macos"] }
 "npm:prettier" = { version = "3.10.1", os = ["macos"] }

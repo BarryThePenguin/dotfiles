@@ -22,6 +22,7 @@
 	"plugins": [
 		"@btp/caffeinate-opencode",
 		"@btp/issue-tools-opencode",
+		"@btp/review-opencode",
 		"@wakatime/opencode-wakatime",
 	],
 	"mcp": {
