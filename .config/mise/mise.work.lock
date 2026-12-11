@@ -3,20 +3,20 @@
 lockfile_version = 4
 
 [[tools.aspire]]
-version = "17.0.0"
+version = "17.0.1"
 backend = "github:microsoft/aspire"
-specifiers = ["v17.0.0"]
+specifiers = ["v17.0.1"]
 
 [tools.aspire."platforms.linux-x64"]
-checksum = "sha256:74a6d6418fcddb117770ccd235e2de4a96a02e36ebcfd0b0e2a0e69d6e85fc18"
-url = "https://github.com/microsoft/aspire/releases/download/v17.0.0/aspire-cli-linux-x64-17.0.0.tar.gz"
-url_api = "https://api.github.com/repos/microsoft/aspire/releases/assets/761955433"
+checksum = "sha256:4ac8848f88ed56312c42bffa72916483f14ffd58fab98228a50efe555c0dc3d7"
+url = "https://github.com/microsoft/aspire/releases/download/v17.0.1/aspire-cli-linux-x64-17.0.1.tar.gz"
+url_api = "https://api.github.com/repos/microsoft/aspire/releases/assets/832895097"
 provenance = "github-attestations"
 
 [tools.aspire."platforms.macos-arm64"]
-checksum = "sha256:9fa37e2ef4a537eca842a30c7bba3b503c62029568b041fed4d11ea62c36178f"
-url = "https://github.com/microsoft/aspire/releases/download/v17.0.0/aspire-cli-osx-arm64-17.0.0.tar.gz"
-url_api = "https://api.github.com/repos/microsoft/aspire/releases/assets/761955459"
+checksum = "sha256:fdba2bef594bc463e0b0a00710b78a9175106ec1747aee49a477b270038adb8d"
+url = "https://github.com/microsoft/aspire/releases/download/v17.0.1/aspire-cli-osx-arm64-17.0.1.tar.gz"
+url_api = "https://api.github.com/repos/microsoft/aspire/releases/assets/832895145"
 provenance = "github-attestations"
 
 [[tools.aws-cli]]
