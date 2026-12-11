@@ -90,7 +90,7 @@ aspire = "v17.0.0"
 aws-cli = { version = "2.43.2", symlink_bins = "true" }
 claude-code = { version = "latest", auto_update = true }
 codex = { version = "latest", auto_update = true }
-databricks-cli = "v1.29.0"
+databricks-cli = "v1.30.0"
 dotnet = "11.0.100"
 git-lfs = "3.8.1"
 glab = "v1.134.0"
