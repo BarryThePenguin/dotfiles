@@ -142,10 +142,10 @@ url_api = "https://api.github.com/repos/lima-vm/lima/releases/assets/717479690"
 provenance = "github-attestations"
 
 [[tools."npm:@opencode/browse"]]
-version = "0.3.1"
-aube = { path = "locks/mise.home/npm-opencode-browse/0.3.1~fcb60795", digest = "sha256:af80619ef63c3c189afba82e9e1878d9757291899f64f88bac4dffa49ad30d1b" }
+version = "0.4.0"
+aube = { path = "locks/mise.home/npm-opencode-browse/0.4.0~fcb60795", digest = "sha256:4232639c4a5d7ea96490049ece291fc2419a33094a6dab76ee9b8b162c5f62ec" }
 backend = "npm:@opencode/browse"
-specifiers = ["0.3.1"]
+specifiers = ["0.4.0"]
 
 [tools."npm:@opencode/browse".options]
 allow_low_downloads = "true"
