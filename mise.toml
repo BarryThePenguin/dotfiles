@@ -6,4 +6,4 @@ lockfile_platforms = ["macos-arm64", "linux-x64"]
 [tools]
 hk = { version = "2.15.0", workflow = "release.yml" }
 node = "26.13.1"
-"npm:prettier" = "3.10.1"
+"npm:prettier" = "3.10.2"
