@@ -3,14 +3,24 @@
 # Once a secret has a `sync` entry fnox never calls 1Password again, and the
 # cache never refreshes by itself. Run this after rotating any token.
 #
-# Runs from $HOME so ~/fnox.local.toml is loaded for the work-only sync. Each
-# command pins its profile: FNOX_PROFILE=work is set on the work machine, and an
-# unpinned `--global` sync would write work secrets into this public repo.
+# The cache is ~/fnox.local.toml: untracked, so ciphertext never lands in this
+# public repo, and it loads for every project under $HOME. Each command pins its
+# profile because FNOX_PROFILE=work is set on the work machine.
+# The op provider token is a top-level keychain entry, so [files] resolves it
+# from any profile or directory without exporting it.
+["fnox:files"]
+description = "Write [files] entries, including the 1Password-backed kubeconfig"
+dir = "{{env.HOME}}"
+run = "fnox files write"
+
 ["fnox:sync"]
-description = "Refresh the age-encrypted sync cache from 1Password (default and work profiles)"
+description = "Refresh the age-encrypted sync cache and materialise secret files"
 dir = "{{env.HOME}}"
 run = [
-  "fnox -P default sync --global --provider age --force",
-  # Work-only secrets live in the untracked ~/fnox.local.toml, not this public repo.
-  "fnox -P work sync --local-file --provider age --force GITLAB_TOKEN",
+  "fnox -P default sync --local-file --provider age --force",
+  # Work-only secrets are absent on the home machine; sync them only on work.
+  "if [ \"${FNOX_PROFILE:-}\" = work ]; then fnox -P work sync --local-file --provider age --force GITLAB_TOKEN; fi",
+  # The cache is ciphertext, but there is no reason for it to be group-readable.
+  "chmod 600 fnox.local.toml",
+  "fnox files write",
 ]

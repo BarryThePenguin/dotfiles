@@ -163,8 +163,8 @@ login_shell = "/bin/zsh"
 "~/.config/1Password" = { mode = "symlink-each", manifest = "git" }
 "~/.config/agents" = { source = "~/src/btp/dotfiles/home/agents", mode = "symlink" }
 "~/.config/atuin/config.toml" = { mode = "symlink" }
+"~/.config/fnox" = { source = "~/src/btp/dotfiles/.config/fnox", mode = "symlink-each", manifest = "git" }
 "~/.config/fnox/age.txt" = { source = "~/.config/sops/age/keys.txt", mode = "symlink" }
-"~/.config/fnox/config.toml" = { mode = "symlink" }
 "~/.config/gh/config.yml/shared" = { source = "~/src/btp/dotfiles/.config/gh/config.yml", merge = true }
 "~/.config/gh/hosts.yml" = { mode = "track" }
 "~/.config/ghostty/config" = { mode = "symlink" }
@@ -178,14 +178,13 @@ login_shell = "/bin/zsh"
 "~/.config/hk" = { mode = "symlink-each", manifest = "git" }
 "~/.config/homebrew/Brewfile" = { mode = "symlink" }
 "~/.config/jj/config.toml" = { mode = "symlink" }
-"~/.config/kube/config" = { mode = "track" }
 "~/.config/mise" = { mode = "symlink-each", manifest = "git" }
 "~/.config/mise/age.txt" = { source = "~/.config/sops/age/keys.txt", mode = "symlink" }
 "~/.config/starship/starship.toml" = { mode = "symlink" }
 "~/.config/workmux/config.yaml" = { mode = "symlink" }
 "~/.config/zellij" = { mode = "symlink-each", manifest = "git" }
 "~/.config/zsh" = { mode = "symlink-each", manifest = "git" }
-"~/.npmrc" = { mode = "track" }
+"~/.npmrc" = { mode = "track", variants = [{ profile = "work" }, { default = true }] }
 "~/.pi/agent/agents" = { source = "~/src/btp/agent-tools/subagent-pi/agents", mode = "symlink" }
 "~/.pi/agent/extensions/issue-tools-pi" = { source = "~/src/btp/issue-tools/issue-tools-pi", mode = "symlink" }
 "~/.pi/agent/extensions/subagent-pi" = { source = "~/src/btp/agent-tools/subagent-pi", mode = "symlink" }
@@ -193,11 +192,9 @@ login_shell = "/bin/zsh"
 "~/.pi/agent/prompts" = { source = "~/src/btp/agent-tools/subagent-pi/prompts", mode = "symlink" }
 "~/.pi/agent/skills" = { source = "~/src/btp/skills/skills", mode = "symlink-each", manifest = "git" }
 "~/.ssh/config" = { source = "~/src/btp/dotfiles/.config/ssh/config", mode = "symlink" }
-"~/.wakatime.cfg" = { mode = "track" }
 "~/.zprezto-contrib" = { mode = "symlink-each", manifest = "git" }
 "~/.zshenv" = { mode = "symlink" }
 "~/AGENTS.md" = { source = "~/src/btp/dotfiles/home/AGENTS.md", mode = "symlink" }
-"~/fnox.toml" = { mode = "track" }
 
 [dotfile_groups.home]
 root = "home"
