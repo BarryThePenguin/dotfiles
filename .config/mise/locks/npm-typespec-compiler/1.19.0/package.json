@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "@typespec/compiler": "1.18.1"
+    "@typespec/compiler": "1.19.0"
   }
 }

@@ -354,10 +354,10 @@ backend = "npm:@btp/skills-cli"
 specifiers = ["1.2.2"]
 
 [[tools."npm:@typespec/compiler"]]
-version = "1.18.1"
-aube = { path = "locks/npm-typespec-compiler/1.18.1", digest = "sha256:2bb08ea93752d23e065709953f04ea58f7a9ed3a3493b33cf3eecedcebf6c400" }
+version = "1.19.0"
+aube = { path = "locks/npm-typespec-compiler/1.19.0", digest = "sha256:82f907e9988925914b5d7e7fc0343197451a52bd591817e91819931d6ae63de2" }
 backend = "npm:@typespec/compiler"
-specifiers = ["1.18.1"]
+specifiers = ["1.19.0"]
 
 [[tools."npm:prettier"]]
 version = "3.10.1"

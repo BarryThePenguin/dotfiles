@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@typespec/compiler':
-        specifier: 1.18.1
-        version: 1.18.1
+        specifier: 1.19.0
+        version: 1.19.0
 
 packages:
 
@@ -84,8 +84,8 @@ packages:
       '@types/node':
         optional: true
 
-  '@typespec/compiler@1.18.1':
-    resolution: {integrity: sha512-AaUZHly46lO1EsHDB6hWDRi5mwsd1JiX3BzXaTB3w5g1w2S3HjiGx7oH/ZxiIlrOaWpR4z4VJ4Jk7RVYRxtIcA==}
+  '@typespec/compiler@1.19.0':
+    resolution: {integrity: sha512-kO8maPI28uG0pCU5mNK0aC5YOCn3VE7rUl00neR2zW7FpJjLzY+kBfy88Z6Lop/CQs57DOrGXKla1TIoyfoq3w==}
     engines: {node: '>=22.0.0'}
     hasBin: true
 
@@ -200,8 +200,8 @@ packages:
     resolution: {integrity: sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==}
     engines: {node: '>=12'}
 
-  tar@8.1.6:
-    resolution: {integrity: sha512-OVLuLW96E2xmF6Ch6ej2wp8l0weK3i/fqilEyzsk59B3lCIOEXo4UvM4nTJ/Im2n9f+7MnJTzDY3BItdNkt/+Q==}
+  tar@8.1.7:
+    resolution: {integrity: sha512-3UV/00hTZUoslA2syKZQlFlQwxNwy40Qcy3YCKBV3dOCkhbseSsF3GtTRXoFAoJXFtfm7QrBM0nkfj0CQED+AQ==}
     engines: {node: '>=22'}
 
   temporal-polyfill@1.0.9:
@@ -301,7 +301,7 @@ snapshots:
 
   '@inquirer/type@4.3.2': {}
 
-  '@typespec/compiler@1.18.1':
+  '@typespec/compiler@1.19.0':
     dependencies:
       '@babel/code-frame': 8.1.5
       '@inquirer/checkbox': 5.3.2
@@ -316,7 +316,7 @@ snapshots:
       picocolors: 1.1.1
       prettier: 3.10.2
       semver: 7.8.6
-      tar: 8.1.6
+      tar: 8.1.7
       temporal-polyfill: 1.0.9
       vscode-languageserver: 11.0.2
       vscode-languageserver-textdocument: 1.0.16
@@ -409,7 +409,7 @@ snapshots:
     dependencies:
       ansi-regex: 6.6.0
 
-  tar@8.1.6: {}
+  tar@8.1.7: {}
 
   temporal-polyfill@1.0.9:
     dependencies:
