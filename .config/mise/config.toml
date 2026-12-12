@@ -54,7 +54,7 @@ podman = { version = "v6.2.1", os = ["macos"] }
 python = { version = "3.15.2", os = ["macos"] }
 ripgrep = { version = "16.0.0", os = ["macos"] }
 rust = { version = "1.100.1", mr_boxington = true, os = ["macos"] }
-shellcheck = { version = "0.11.0", os = ["macos"] }
+shellcheck = { version = "0.12.0", os = ["macos"] }
 sops = { version = "3.13.3", os = ["macos"] }
 starship = { version = "1.27.0", os = ["macos"] }
 usage = { version = "7.5.0", workflow = "publish-cli.yml", os = ["macos"] }
