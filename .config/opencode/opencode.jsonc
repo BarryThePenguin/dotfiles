@@ -41,6 +41,10 @@
 					"redirect_uri": "http://127.0.0.1:19876/callback",
 				},
 			},
+			"fnox": {
+				"type": "local",
+				"command": ["/Users/jonno/.local/share/mise/shims/fnox", "mcp"],
+			},
 			"nogon": {
 				"type": "remote",
 				"url": "https://search.jonno.dev/mcp",

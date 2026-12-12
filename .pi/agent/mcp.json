@@ -1,5 +1,10 @@
 {
 	"mcpServers": {
+		"fnox": {
+			"command": "/Users/jonno/.local/share/mise/shims/fnox",
+			"args": ["mcp"],
+			"description": "Run commands with allowlisted secrets, or ask for a missing one"
+		},
 		"nogon": {
 			"url": "https://search.jonno.dev/mcp",
 			"headers": {

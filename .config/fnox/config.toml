@@ -3,6 +3,17 @@ default_provider = "op"
 [audit]
 enabled = true
 
+[mcp]
+tools = ["exec", "request_secret"]
+secrets = [
+	"GITHUB_TOKEN",
+	"FORGEJO_TOKEN",
+	"FORGEJO_NPM_TOKEN",
+	"TODOIST_API_TOKEN",
+	"NOGON__APP__ACCESS_TOKEN",
+	"OP_SERVICE_ACCOUNT_TOKEN",
+]
+
 [profiles.work]
 
 [providers.age]
@@ -12,6 +23,7 @@ recipients = ["age1mwrj95qnl4vcpmcafenkp6zpunkrmcsefpfhgfpaf92qhkzeafaqlxgaz0"]
 [providers.op]
 type = "1password"
 vault = "Jonno"
+token = { secret = "OP_SERVICE_ACCOUNT_TOKEN" }
 
 [secrets.GITHUB_TOKEN]
 provider = "op"

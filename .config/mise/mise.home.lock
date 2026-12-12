@@ -154,7 +154,7 @@ allow_low_downloads = "true"
 repository = "github.com/anomalyco/browse"
 
 [[tools.opencode]]
-version = "2.5.0"
+version = "2.5.1"
 backend = "github:anomalyco/opencode"
 specifiers = ["latest"]
 
@@ -165,15 +165,15 @@ version_prefix = "v"
 repository = "github.com/anomalyco/opencode"
 
 [tools.opencode."platforms.linux-x64"]
-checksum = "sha256:2f98ccdfaeb230b02cefc2088cf550bd35bc4e25118d1e4def4da953acd3e128"
-url = "https://github.com/anomalyco/opencode/releases/download/v2.5.0/opencode-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/853853786"
+checksum = "sha256:44fb9fb3de611c98ea42a1f5b5fc016952044f69afafd392b86f867b64291def"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/857160877"
 provenance = "github-attestations"
 
 [tools.opencode."platforms.macos-arm64"]
-checksum = "sha256:992307bd3be830513e7b4825865e2b73b26f246231aec5fe13f21f09297744e8"
-url = "https://github.com/anomalyco/opencode/releases/download/v2.5.0/opencode-darwin-arm64.zip"
-url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/853849683"
+checksum = "sha256:f24bb17c7176a9064827b5098d953583aed4df89b01432ae99abfe3e6068e5ca"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-darwin-arm64.zip"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/857158331"
 provenance = "github-attestations"
 
 [[tools.slsa-verifier]]

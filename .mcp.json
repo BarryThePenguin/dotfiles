@@ -6,6 +6,12 @@
 			"args": [],
 			"env": {}
 		},
+		"fnox": {
+			"type": "stdio",
+			"command": "/Users/jonno/.local/share/mise/shims/fnox",
+			"args": ["mcp"],
+			"env": {}
+		},
 		"nogon": {
 			"type": "http",
 			"url": "https://search.jonno.dev/mcp",

@@ -72,6 +72,16 @@ working_directory = "~/src/assistant"
 stdout_path = "~/Library/Logs/assistant-sync.log"
 stderr_path = "~/Library/Logs/assistant-sync.err.log"
 
+# fnox's audit log is append-only and never rotated by fnox itself. Keep a
+# week's reads in the live file and 90 days of compressed archives.
+[bootstrap.macos.launchd.agents.fnox-audit-rotate]
+program = "~/src/btp/dotfiles/scripts/fnox-audit-rotate.sh"
+start_interval = 604800
+nice = 10
+environment = { PATH = "/Users/jonno/.local/share/mise/shims:/usr/bin:/bin" }
+stdout_path = "~/Library/Logs/fnox-audit-rotate.log"
+stderr_path = "~/Library/Logs/fnox-audit-rotate.err.log"
+
 [env]
 DOCKER_HOST = "unix:///var/run/docker.sock" # "unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')"
 TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE = "/var/run/docker.sock"
