@@ -74,3 +74,9 @@ env = false
 [profiles.home.files]
 "~/.kube/config" = { provider = "op", value = "op://Jonno/Kubeconfig/config" }
 
+# Short-lived git tokens. The GitHub App needs device flow enabled; fnox caches
+# the user token in the OS keyring.
+[leases.github]
+type = "github-oauth"
+client_id = "Iv23liFx6RbOLlMjAtIb"
+

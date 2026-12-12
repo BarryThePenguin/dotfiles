@@ -5,3 +5,7 @@
 
 [commit]
   	gpgsign = true
+
+# Work GitLab leases live in the untracked ~/fnox.local.toml.
+[credential]
+	helper = "!$HOME/.local/share/mise/shims/fnox -c $HOME/fnox.local.toml git-credential"
