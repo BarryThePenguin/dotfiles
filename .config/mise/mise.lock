@@ -450,14 +450,15 @@ url_api = "https://api.github.com/repos/getsops/sops/releases/assets/486808198"
 url = "https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.intoto.jsonl"
 
 [[tools.starship]]
-version = "1.27.0"
+version = "1.28.0"
 backend = "aqua:starship/starship"
-specifiers = ["1.27.0"]
+specifiers = ["1.28.0"]
 
 [tools.starship."platforms.macos-arm64"]
-checksum = "sha256:5362da8cb2928f98f3ce0ffda697cf0f8de70081db000dae316d6d3a404f6cf0"
-url = "https://github.com/starship/starship/releases/download/v1.27.0/starship-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/starship/starship/releases/assets/650074353"
+checksum = "sha256:216b41285a4e07ba8029ecc3e084f7c695186c274f4ae157d8787de25d93498e"
+checksum_source = "mise-versions"
+url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/starship/starship/releases/assets/841245030"
 
 [[tools.usage]]
 version = "7.5.0"
