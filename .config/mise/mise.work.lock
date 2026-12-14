@@ -49,20 +49,21 @@ url = "https://github.com/anthropics/claude-code/releases/download/v2.1.346/clau
 url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/866309543"
 
 [[tools.codex]]
-version = "0.175.0"
+version = "0.177.4"
 backend = "aqua:openai/codex"
 specifiers = ["latest"]
 
 [tools.codex."platforms.linux-x64"]
-checksum = "sha256:b9ee41b79c26c8317001828fc6dd4ea30b38c8b191ec53ae8d56bf3148672281"
+checksum = "sha256:5723c51c71532ed4b14f842a1378b1662ec893164613f639aa61a6bdb13248e9"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.175.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/853223576"
+url = "https://github.com/openai/codex/releases/download/rust-v0.177.4/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/871942982"
 
 [tools.codex."platforms.macos-arm64"]
-checksum = "sha256:b945d88aa513c6eaa7bb8cacf8e81622e87653e72b205babacd8962362000915"
-url = "https://github.com/openai/codex/releases/download/rust-v0.175.0/codex-package-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/853218482"
+checksum = "sha256:3bde8796924a26ba7a424aca76c739634bad495517d605b712dbf0a1c565c32c"
+checksum_source = "mise-versions"
+url = "https://github.com/openai/codex/releases/download/rust-v0.177.4/codex-package-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/871936030"
 
 [[tools.databricks-cli]]
 version = "v1.30.0"
@@ -183,7 +184,7 @@ url = "https://teamwork-graph.atlassian.com/cli/twg-darwin-arm64-v1.4.6"
 
 [[tools.viteplus]]
 version = "1.10.0"
-aube = { path = "locks/mise.work/viteplus/1.10.0", digest = "sha256:7e2a435e1e2307afe5c22b350b9bc8446cea82c90e95d8df124929acaf2c86ff" }
+aube = { path = "locks/mise.work/viteplus/1.10.0", digest = "sha256:811f49ae57ad7725c397846c0f2e03f0a5c8dffa41430f32ca16812f79ce6489" }
 backend = "npm:vite-plus"
 specifiers = ["1.10.0"]
 
