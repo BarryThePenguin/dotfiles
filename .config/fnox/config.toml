@@ -28,6 +28,7 @@ if_missing = "error"
 
 [providers.age]
 type = "age"
+identity = { provider = "keychain", value = "age-key" }
 recipients = ["age1mwrj95qnl4vcpmcafenkp6zpunkrmcsefpfhgfpaf92qhkzeafaqlxgaz0"]
 
 [providers.keychain]

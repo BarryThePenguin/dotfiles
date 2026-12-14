@@ -38,7 +38,7 @@ atuin = { version = "18.26.0", os = ["macos"] }
 aube = { version = "v2.11.3", workflow = ["release-plz.yml@refs/heads/main", "release.yml@refs/heads/main"], os = ["macos"] }
 cloudflared = { version = "2026.12.0", os = ["macos"] }
 flux2 = { version = "2.10.1", os = ["macos"] }
-fnox = { version = "v1.51.0", workflow = "release.yml", os = ["macos"] }
+fnox = { version = "v1.52.0", workflow = "release.yml", os = ["macos"] }
 gh = { version = "2.106.1", os = ["macos"] }
 go = { version = "1.27.4", os = ["macos"] }
 golangci-lint = { version = "2.15.0", os = ["macos"] }
@@ -97,9 +97,6 @@ show_pathbar = true
 
 [bootstrap.hooks.post-repos]
 run = "git -C ~/.config/zsh/.zprezto submodule update --init --recursive"
-
-[bootstrap.hooks.pre-dotfiles]
-run = "~/src/btp/dotfiles/.config/mise/tasks/age/key"
 
 [bootstrap.services.mise-history]
 builtin = "history-watch"
@@ -164,7 +161,6 @@ login_shell = "/bin/zsh"
 "~/.config/agents" = { source = "~/src/btp/dotfiles/home/agents", mode = "symlink" }
 "~/.config/atuin/config.toml" = { mode = "symlink" }
 "~/.config/fnox" = { source = "~/src/btp/dotfiles/.config/fnox", mode = "symlink-each", manifest = "git" }
-"~/.config/fnox/age.txt" = { source = "~/.config/sops/age/keys.txt", mode = "symlink" }
 "~/.config/gh/config.yml/shared" = { source = "~/src/btp/dotfiles/.config/gh/config.yml", merge = true }
 "~/.config/gh/hosts.yml" = { mode = "track" }
 "~/.config/ghostty/config" = { mode = "symlink" }
@@ -179,7 +175,6 @@ login_shell = "/bin/zsh"
 "~/.config/homebrew/Brewfile" = { mode = "symlink" }
 "~/.config/jj/config.toml" = { mode = "symlink" }
 "~/.config/mise" = { mode = "symlink-each", manifest = "git" }
-"~/.config/mise/age.txt" = { source = "~/.config/sops/age/keys.txt", mode = "symlink" }
 "~/.config/starship/starship.toml" = { mode = "symlink" }
 "~/.config/workmux/config.yaml" = { mode = "symlink" }
 "~/.config/zellij" = { mode = "symlink-each", manifest = "git" }

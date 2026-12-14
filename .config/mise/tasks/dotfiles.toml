@@ -26,10 +26,6 @@ run = "mise bootstrap --yes"
 description = "Check bootstrap status"
 run = "mise bootstrap status --missing"
 
-["bootstrap"]
-description = "Project-specific setup (run by mise bootstrap)"
-depends = ["age:key"]
-
 ["devenv:lima"]
 description = "Start Lima instance with Podman"
 run = "limactl start --name=podman --cpus=4 --memory=8 template:podman"
