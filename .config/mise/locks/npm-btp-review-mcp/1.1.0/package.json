@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "@btp/review-claude": "1.0.0"
+    "@btp/review-mcp": "1.1.0"
   }
 }
