@@ -17,9 +17,12 @@ run = "fnox files write"
 description = "Refresh the age-encrypted sync cache and materialise secret files"
 dir = "{{env.HOME}}"
 run = [
-  "fnox -P default sync --local-file --provider age --force",
-  # Work-only secrets are absent on the home machine; sync them only on work.
-  "if [ \"${FNOX_PROFILE:-}\" = work ]; then fnox -P work sync --local-file --provider age --force GITLAB_TOKEN; fi",
+  # --local-file only resolves ~/fnox.local.toml when a fnox.toml sits beside it.
+  "test -e fnox.toml || printf '# Anchor for fnox.local.toml (see mise task fnox:sync).\\n' > fnox.toml",
+  # Only 1Password values are cached; the keychain-held op token must stay the single copy.
+  "fnox -P default sync --local-file --provider age --source op --force",
+  # The work 1Password items are absent on the home machine; sync them only on work.
+  "if [ \"${FNOX_PROFILE:-}\" = work ]; then fnox -P work sync --local-file --provider age --force GITLAB_TOKEN && fnox -P review sync --local-file --provider age --force GITLAB_TOKEN; fi",
   # The cache is ciphertext, but there is no reason for it to be group-readable.
   "chmod 600 fnox.local.toml",
   "fnox files write",

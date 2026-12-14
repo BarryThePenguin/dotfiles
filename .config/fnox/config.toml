@@ -14,7 +14,17 @@ secrets = [
 	"OP_SERVICE_ACCOUNT_TOKEN",
 ]
 
-[profiles.work]
+[profiles.work.secrets.GITLAB_TOKEN]
+provider = "op"
+value = "Showpad Gitlab/npm_read_token"
+description = "read_api token; feeds NPM_TOKEN and CI_JOB_TOKEN in mise.work.toml"
+if_missing = "error"
+
+[profiles.review.secrets.GITLAB_TOKEN]
+provider = "op"
+value = "Showpad Gitlab/token"
+description = "api-scoped token for review's draft notes"
+if_missing = "error"
 
 [providers.age]
 type = "age"
