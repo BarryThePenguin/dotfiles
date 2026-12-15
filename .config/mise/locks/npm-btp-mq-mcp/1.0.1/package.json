@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "@btp/catalogue": "2.0.0"
+    "@btp/mq-mcp": "1.0.1"
   }
 }

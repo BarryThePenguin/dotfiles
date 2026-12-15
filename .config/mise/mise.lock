@@ -240,34 +240,34 @@ checksum = "sha256:aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9
 url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-darwin-arm64.tar.gz"
 
 [[tools."npm:@btp/catalogue"]]
-version = "2.0.0"
-aube = { path = "locks/npm-btp-catalogue/2.0.0", digest = "sha256:6afb406f67de2631728ad33276dd0a5b2c834cb615ebed30d81eaa283180701a" }
+version = "2.3.0"
+aube = { path = "locks/npm-btp-catalogue/2.3.0", digest = "sha256:78f7526cd576f05e1bf916c65704f6d236930573c81ec6cb45afc8227eed5a03" }
 backend = "npm:@btp/catalogue"
-specifiers = ["2.0.0"]
+specifiers = ["2.3.0"]
 
 [[tools."npm:@btp/catalogue-mcp"]]
-version = "2.0.1"
-aube = { path = "locks/npm-btp-catalogue-mcp/2.0.1", digest = "sha256:b6209155cf737bf5c36128d97ee026b9beb1124e4ff9ed0e2452d2b12914f2a2" }
+version = "2.1.0"
+aube = { path = "locks/npm-btp-catalogue-mcp/2.1.0", digest = "sha256:bbb482cb5a022b5aee4273f1946e3b01b423bc2c06b57441044cf6d83e716d9a" }
 backend = "npm:@btp/catalogue-mcp"
-specifiers = ["2.0.1"]
+specifiers = ["2.1.0"]
 
 [[tools."npm:@btp/ci-cli"]]
-version = "1.1.1"
-aube = { path = "locks/npm-btp-ci-cli/1.1.1", digest = "sha256:53c7d5594c53f9e0c5985c6764dd18d65b2a2e5d9e39718aea090ec278854918" }
+version = "1.3.0"
+aube = { path = "locks/npm-btp-ci-cli/1.3.0", digest = "sha256:f2584a5ed6557ea7085578129caf3976f5dccdb582a099b26482d9202a4a3aa3" }
 backend = "npm:@btp/ci-cli"
-specifiers = ["1.1.1"]
+specifiers = ["1.3.0"]
 
 [[tools."npm:@btp/doist-cli"]]
-version = "1.0.0"
-aube = { path = "locks/npm-btp-doist-cli/1.0.0", digest = "sha256:2be26d29d210f80bd4f7a45259454420a110b1503b6aeaed8b3a04c6610ff8f8" }
+version = "1.0.1"
+aube = { path = "locks/npm-btp-doist-cli/1.0.1", digest = "sha256:0494d422fe495ac7b32f458c95c3f152a32dcba13a35aec0413d8b8bb4cab941" }
 backend = "npm:@btp/doist-cli"
-specifiers = ["1.0.0"]
+specifiers = ["1.0.1"]
 
 [[tools."npm:@btp/doist-mcp"]]
-version = "1.0.3"
-aube = { path = "locks/npm-btp-doist-mcp/1.0.3", digest = "sha256:3f8396b50880f463f8ba631b0d79742e8d7793d5aac55a35e38d7359eaff334b" }
+version = "1.1.0"
+aube = { path = "locks/npm-btp-doist-mcp/1.1.0", digest = "sha256:b59a59b019739f4873fd857e39248322e431dfd0cde775b7ff49b0b8241fa8a7" }
 backend = "npm:@btp/doist-mcp"
-specifiers = ["1.0.3"]
+specifiers = ["1.1.0"]
 
 [[tools."npm:@btp/file-size-cli"]]
 version = "1.0.0"
@@ -282,10 +282,10 @@ backend = "npm:@btp/hub"
 specifiers = ["1.1.0"]
 
 [[tools."npm:@btp/issue-tools-claude"]]
-version = "1.2.0"
-aube = { path = "locks/npm-btp-issue-tools-claude/1.2.0", digest = "sha256:56c04c0ced92b53de2727b281e051c7b5f45a2f77df6d5fc858a930aa541eb8d" }
+version = "1.2.2"
+aube = { path = "locks/npm-btp-issue-tools-claude/1.2.2", digest = "sha256:6ceb641d23b45e4000ef15ddcc201263babf96f7f4df18271d6dbe6903c0cccd" }
 backend = "npm:@btp/issue-tools-claude"
-specifiers = ["1.2.0"]
+specifiers = ["1.2.2"]
 
 [[tools."npm:@btp/jev"]]
 version = "1.0.1"
@@ -294,16 +294,16 @@ backend = "npm:@btp/jev"
 specifiers = ["1.0.1"]
 
 [[tools."npm:@btp/mq-cli"]]
-version = "1.0.0"
-aube = { path = "locks/npm-btp-mq-cli/1.0.0", digest = "sha256:fa2cabbaae6286d6f5bf0e0801fcf57da2dfc49ebaf39ecc5b99eae15cba9879" }
+version = "1.0.1"
+aube = { path = "locks/npm-btp-mq-cli/1.0.1", digest = "sha256:4c0410b9a2fe3633472d3bd924555105c87a36006da72ad92f0eaab844284301" }
 backend = "npm:@btp/mq-cli"
-specifiers = ["1.0.0"]
+specifiers = ["1.0.1"]
 
 [[tools."npm:@btp/mq-mcp"]]
-version = "1.0.0"
-aube = { path = "locks/npm-btp-mq-mcp/1.0.0", digest = "sha256:0eb6df542f2f4399bb21d9bbeeaff49c1a4ab40819919ac4a72a726985e17c4a" }
+version = "1.0.1"
+aube = { path = "locks/npm-btp-mq-mcp/1.0.1", digest = "sha256:ce2a7936261d48ff6ca4bd2a8264494a9a74fa9cf337b984d1f99bfe10aa0af5" }
 backend = "npm:@btp/mq-mcp"
-specifiers = ["1.0.0"]
+specifiers = ["1.0.1"]
 
 [[tools."npm:@btp/nms-save-cli"]]
 version = "1.0.0"
