@@ -5,6 +5,7 @@ trusted_config_paths = ["~/src/btp"]
 HOLODECK_SSL_CERT_PATH = "/Users/jonno/holodeck-localhost.pem"
 HOLODECK_SSL_KEY_PATH = "/Users/jonno/holodeck-localhost-key.pem"
 FNOX_PROFILE = "home"
+SOPS_AGE_KEY_CMD = "security find-generic-password -s fnox -a age-key -w"
 
 [bootstrap]
 dotfile_groups = ["home"]

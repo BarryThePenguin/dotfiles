@@ -11,7 +11,6 @@ secrets = [
 	"FORGEJO_NPM_TOKEN",
 	"TODOIST_API_TOKEN",
 	"NOGON__APP__ACCESS_TOKEN",
-	"OP_SERVICE_ACCOUNT_TOKEN",
 ]
 
 [profiles.work.secrets.GITLAB_TOKEN]
@@ -28,6 +27,7 @@ if_missing = "error"
 
 [providers.age]
 type = "age"
+merge = true
 identity = { provider = "keychain", value = "age-key" }
 recipients = ["age1mwrj95qnl4vcpmcafenkp6zpunkrmcsefpfhgfpaf92qhkzeafaqlxgaz0"]
 

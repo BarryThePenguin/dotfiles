@@ -89,6 +89,7 @@ TESTCONTAINERS_RYUK_DISABLED = "true"
 CI_JOB_TOKEN = "${GITLAB_TOKEN:-}"
 NPM_TOKEN = "${GITLAB_TOKEN:-}"
 FNOX_PROFILE = "work"
+SOPS_AGE_KEY_CMD = "security find-generic-password -s fnox -a age-key -w"
 
 [tools]
 "dotnet:csharp-ls" = "0.29.0"
