@@ -98,7 +98,7 @@ SOPS_AGE_KEY_CMD = "security find-generic-password -s fnox -a age-key -w"
 "github:DataDog/pup" = "v3.0.2"
 "npm:@augmentcode/auggie" = "1.2.3"
 aspire = "v17.0.1"
-aws-cli = { version = "2.43.4", symlink_bins = "true" }
+aws-cli = { version = "2.43.5", symlink_bins = "true" }
 claude-code = { version = "latest", auto_update = true }
 codex = { version = "latest", auto_update = true }
 databricks-cli = "v1.30.0"
