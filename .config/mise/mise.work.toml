@@ -93,7 +93,7 @@ SOPS_AGE_KEY_CMD = "security find-generic-password -s fnox -a age-key -w"
 
 [tools]
 "dotnet:csharp-ls" = "0.29.0"
-"dotnet:dotnet-ef" = "11.0.0"
+"dotnet:dotnet-ef" = "11.0.1"
 "dotnet:ilspycmd" = "11.2.0.10050"
 "github:DataDog/pup" = "v3.0.2"
 "npm:@augmentcode/auggie" = "1.2.3"
