@@ -93,9 +93,9 @@ backend = "dotnet:csharp-ls"
 specifiers = ["0.29.0"]
 
 [[tools."dotnet:dotnet-ef"]]
-version = "11.0.0"
+version = "11.0.1"
 backend = "dotnet:dotnet-ef"
-specifiers = ["11.0.0"]
+specifiers = ["11.0.1"]
 
 [[tools."dotnet:ilspycmd"]]
 version = "11.2.0.10050"
