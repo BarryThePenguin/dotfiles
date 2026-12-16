@@ -95,7 +95,7 @@ SOPS_AGE_KEY_CMD = "security find-generic-password -s fnox -a age-key -w"
 "dotnet:csharp-ls" = "0.29.0"
 "dotnet:dotnet-ef" = "11.0.1"
 "dotnet:ilspycmd" = "11.2.0.10050"
-"github:DataDog/pup" = "v3.0.2"
+"github:DataDog/pup" = "v3.0.4"
 "npm:@augmentcode/auggie" = "1.2.3"
 aspire = "v17.0.1"
 aws-cli = { version = "2.43.5", symlink_bins = "true" }
