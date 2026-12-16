@@ -276,10 +276,10 @@ backend = "npm:@btp/file-size-cli"
 specifiers = ["1.0.0"]
 
 [[tools."npm:@btp/hub"]]
-version = "1.1.0"
-aube = { path = "locks/npm-btp-hub/1.1.0", digest = "sha256:af5ca41bf08245b39343e7a723bf926c6550968ac00ee40cfa7743b5da03b87e" }
+version = "1.1.1"
+aube = { path = "locks/npm-btp-hub/1.1.1", digest = "sha256:b946106cac68f789b9c3e23c055d230ad5edfa4714c823592c00c5c9e187e876" }
 backend = "npm:@btp/hub"
-specifiers = ["1.1.0"]
+specifiers = ["1.1.1"]
 
 [[tools."npm:@btp/issue-tools-claude"]]
 version = "1.2.2"
@@ -324,28 +324,28 @@ backend = "npm:@btp/opencode-go-usage"
 specifiers = ["1.0.0"]
 
 [[tools."npm:@btp/review-claude"]]
-version = "1.1.0"
-aube = { path = "locks/npm-btp-review-claude/1.1.0", digest = "sha256:dd8f9c1afef92280993aa4659301f985c5fa0fb42f48e3e25b5da3d4331afa84" }
+version = "1.2.0"
+aube = { path = "locks/npm-btp-review-claude/1.2.0", digest = "sha256:821a813a669cff39d53ea5326c21ff879e16a223132626a5d68784a21ee3b95b" }
 backend = "npm:@btp/review-claude"
-specifiers = ["1.1.0"]
+specifiers = ["1.2.0"]
 
 [[tools."npm:@btp/review-codex"]]
-version = "1.1.0"
-aube = { path = "locks/npm-btp-review-codex/1.1.0", digest = "sha256:afc31d69d16c3ecf0df47dbc429457c8fdac0d034c79598b6dc73be4de445b03" }
+version = "1.2.0"
+aube = { path = "locks/npm-btp-review-codex/1.2.0", digest = "sha256:af50baaca9f77159d264f81f1d5a9114060714c48f545362924857e67d3e8e8c" }
 backend = "npm:@btp/review-codex"
-specifiers = ["1.1.0"]
+specifiers = ["1.2.0"]
 
 [[tools."npm:@btp/review-mcp"]]
-version = "1.1.0"
-aube = { path = "locks/npm-btp-review-mcp/1.1.0", digest = "sha256:7b2187437a19660e48efe51d8b21c5f9ba14b80bd56a05f5e1bf09f3ce800f6f" }
+version = "1.2.0"
+aube = { path = "locks/npm-btp-review-mcp/1.2.0", digest = "sha256:e030230874be804c1b9d80ba10c622f52b3e6e3767eb72b9a43ad9d27c7a4dd5" }
 backend = "npm:@btp/review-mcp"
-specifiers = ["1.1.0"]
+specifiers = ["1.2.0"]
 
 [[tools."npm:@btp/review-opencode"]]
-version = "1.1.0"
-aube = { path = "locks/npm-btp-review-opencode/1.1.0", digest = "sha256:47aabe3c07c7d873aac57dbc6dd4cc7e08e89eaa874961123ddbdfd43dccb1b3" }
+version = "1.2.0"
+aube = { path = "locks/npm-btp-review-opencode/1.2.0", digest = "sha256:96c83121c829d7e989c940beb4d03b793409fa7de6f93293bdbe22bb97500503" }
 backend = "npm:@btp/review-opencode"
-specifiers = ["1.1.0"]
+specifiers = ["1.2.0"]
 
 [[tools."npm:@btp/skills-cli"]]
 version = "1.2.2"

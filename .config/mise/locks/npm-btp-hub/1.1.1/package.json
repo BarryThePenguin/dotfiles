@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "@btp/review-opencode": "1.1.0"
+    "@btp/hub": "1.1.1"
   }
 }
