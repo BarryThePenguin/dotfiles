@@ -2,7 +2,88 @@
 	"$schema": "https://opencode.ai/config.json",
 	"formatter": true,
 	"model": "opencode-go/deepseek-v4.1-flash",
+	"tool_output": {
+		"max_lines": 1000,
+		"max_bytes": 32768,
+	},
+	"compaction": {
+		"buffer": "40%",
+		"keep": {
+			"tokens": 20000,
+		},
+	},
+	"permissions": [
+		{ "action": "read", "resource": "~/.ssh/*", "effect": "ask" },
+		{ "action": "read", "resource": "~/.aws/*", "effect": "ask" },
+		{ "action": "read", "resource": "~/.kube/config", "effect": "ask" },
+		{ "action": "read", "resource": "~/.docker/config.json", "effect": "ask" },
+		{
+			"action": "read",
+			"resource": "~/.config/containers/auth.json",
+			"effect": "ask",
+		},
+		{ "action": "read", "resource": "~/.npmrc", "effect": "ask" },
+		{
+			"action": "read",
+			"resource": "~/.config/opencode/service*.json",
+			"effect": "ask",
+		},
+		{ "action": "read", "resource": "~/.config/gh/hosts.yml", "effect": "ask" },
+		{
+			"action": "shell",
+			"resource": "*security find-generic-password*",
+			"effect": "ask",
+		},
+		{
+			"action": "shell",
+			"resource": "*security add-generic-password*",
+			"effect": "ask",
+		},
+		{
+			"action": "shell",
+			"resource": "*security dump-keychain*",
+			"effect": "ask",
+		},
+		{ "action": "shell", "resource": "*git credential fill*", "effect": "ask" },
+		{
+			"action": "shell",
+			"resource": "*opencode/service*.json*",
+			"effect": "ask",
+		},
+		{
+			"action": "shell",
+			"resource": "opencode service set *",
+			"effect": "ask",
+		},
+		{
+			"action": "shell",
+			"resource": "opencode service unset *",
+			"effect": "ask",
+		},
+		{
+			"action": "shell",
+			"resource": "opencode service restart *",
+			"effect": "ask",
+		},
+		{ "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
+		{ "action": "shell", "resource": "git clean *", "effect": "ask" },
+		{ "action": "shell", "resource": "git filter-repo *", "effect": "ask" },
+		{ "action": "shell", "resource": "git filter-branch *", "effect": "ask" },
+		{
+			"action": "shell",
+			"resource": "git worktree remove --force *",
+			"effect": "ask",
+		},
+		{ "action": "shell", "resource": "git push --force *", "effect": "ask" },
+		{ "action": "shell", "resource": "git push -f *", "effect": "ask" },
+		{ "action": "shell", "resource": "sudo *", "effect": "ask" },
+		{ "action": "shell", "resource": "terraform destroy *", "effect": "ask" },
+		{ "action": "shell", "resource": "tofu destroy *", "effect": "ask" },
+	],
 	"agents": {
+		"compaction": {
+			"model": "opencode-go/deepseek-v4.1-flash#high",
+		},
 		"build": {
 			"model": "opencode-go/deepseek-v4.1-flash#high",
 		},
@@ -10,13 +91,13 @@
 			"model": "opencode-go/deepseek-v4.1-flash",
 		},
 		"plan": {
-			"model": "opencode-go/glm-5.3#max",
+			"model": "opencode-go/kimi-k3.1-pro#max",
 		},
 		"explore": {
 			"model": "opencode-go/deepseek-v4.1-flash#low",
 		},
 		"title": {
-			"model": "opencode-go/beam-free",
+			"model": "opencode-go/hy4-flash#none",
 		},
 	},
 	"plugins": [
