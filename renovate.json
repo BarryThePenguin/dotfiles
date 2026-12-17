@@ -7,6 +7,12 @@
 			"matchManagers": ["mise"],
 			"matchDepNames": ["opencode", "claude-code"],
 			"enabled": false
+		},
+		{
+			"description": "@btp npm tools are published to the self-hosted Forgejo registry",
+			"matchManagers": ["mise"],
+			"matchDepNames": ["/^npm:@btp\\//"],
+			"registryUrls": ["https://code.jonno.dev/api/packages/btp/npm/"]
 		}
 	]
 }
