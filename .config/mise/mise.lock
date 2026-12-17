@@ -388,15 +388,15 @@ backend = "npm:typescript-language-server"
 specifiers = ["6.1.0"]
 
 [[tools.pi]]
-version = "v1.8.0"
+version = "v1.9.1"
 backend = "aqua:earendil-works/pi"
-specifiers = ["v1.8.0"]
+specifiers = ["v1.9.1"]
 
 [tools.pi."platforms.macos-arm64"]
-checksum = "sha256:d5e34f47eea56ec0aad6ef1a3bebb7256dc33392cae5b642f51a35a8443604c4"
+checksum = "sha256:583b9dfb0c676e9737961d992ce5b16bf364d3650b7a313fca023d7cf0529339"
 checksum_source = "mise-versions"
-url = "https://github.com/earendil-works/pi/releases/download/v1.8.0/pi-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/827051933"
+url = "https://github.com/earendil-works/pi/releases/download/v1.9.1/pi-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/862390871"
 
 [[tools.podman]]
 version = "6.2.1"
