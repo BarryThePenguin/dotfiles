@@ -37,17 +37,17 @@ url_api = "https://api.github.com/repos/sigstore/cosign/releases/assets/79328359
 provenance = "cosign"
 
 [[tools.deno]]
-version = "2.9.8"
+version = "2.9.9"
 backend = "core:deno"
-specifiers = ["2.9.8"]
+specifiers = ["2.9.9"]
 
 [tools.deno."platforms.linux-x64"]
-checksum = "sha256:a39762429792913fe762ef0b59c9cba41dbd38195984da99221a193b13d97b40"
-url = "https://dl.deno.land/release/v2.9.8/deno-x86_64-unknown-linux-gnu.zip"
+checksum = "sha256:96da89ab0779d69b8448930e5ec04b0313577a0efc6a7ed401e3fb01c5e8cf15"
+url = "https://dl.deno.land/release/v2.9.9/deno-x86_64-unknown-linux-gnu.zip"
 
 [tools.deno."platforms.macos-arm64"]
-checksum = "sha256:5882caa6c9b7ab7adb06f23ec1894ac5bec0b1a5df1195157f75829a0d3cb651"
-url = "https://dl.deno.land/release/v2.9.8/deno-aarch64-apple-darwin.zip"
+checksum = "sha256:f8ef0f6142abfdfed75eecd5fab7acc6a324ab3424a85c8b38dd4ad877dc7371"
+url = "https://dl.deno.land/release/v2.9.9/deno-aarch64-apple-darwin.zip"
 
 [[tools.flux-operator]]
 version = "0.64.1"
