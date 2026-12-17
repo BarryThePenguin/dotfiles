@@ -9,7 +9,8 @@ permissions:
   contents: read
 
 env:
-  MISE_IGNORED_CONFIG_PATHS: .config/mise/config.toml
+  # Install only what `hk check --all` needs from the shared mise config.
+  MISE_ENABLE_TOOLS: hk,node,npm:prettier
 
 jobs:
   check:
