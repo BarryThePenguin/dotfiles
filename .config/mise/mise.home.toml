@@ -70,7 +70,7 @@ stderr_path = "~/Library/Logs/fnox-audit-rotate.err.log"
 "brew-cask:zed" = "latest"
 
 [tools]
-"github:SigNoz/signoz-mcp-server" = "v1.0.1"
+"github:SigNoz/signoz-mcp-server" = "v1.1.1"
 "npm:@opencode/browse" = { version = "0.4.0", allow_low_downloads = true }
 copilot = "v1.0.124"
 cosign = "3.1.6"
