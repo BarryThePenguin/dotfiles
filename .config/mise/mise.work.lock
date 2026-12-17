@@ -119,21 +119,21 @@ url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-darwi
 url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/666388058"
 
 [[tools."github:DataDog/pup"]]
-version = "3.0.4"
+version = "3.2.0"
 backend = "github:DataDog/pup"
-specifiers = ["v3.0.4"]
+specifiers = ["v3.2.0"]
 
 [tools."github:DataDog/pup"."platforms.linux-x64"]
-checksum = "sha256:4b67bb32a4735d503c2f3bb7f293aac86a62d574f50166d5576783341c1f507d"
+checksum = "sha256:25a0945251ec9d221962d2b4ea9755a267fd9f0d2ee16f3d1bfede0f4160729b"
 checksum_source = "mise-versions"
-url = "https://github.com/DataDog/pup/releases/download/v3.0.4/pup_3.0.4_Linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/DataDog/pup/releases/assets/853547951"
+url = "https://github.com/DataDog/pup/releases/download/v3.2.0/pup_3.2.0_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/DataDog/pup/releases/assets/857957163"
 
 [tools."github:DataDog/pup"."platforms.macos-arm64"]
-checksum = "sha256:c8598ccd028611ccf0be5aef652479a2eb47d5ccfdd9ed929b49fd983a599d99"
+checksum = "sha256:e0ec3cd3ea31d51d2e2f0124fe6e4d20fc311b5e2b50c42a58ad96ac4a4681f4"
 checksum_source = "mise-versions"
-url = "https://github.com/DataDog/pup/releases/download/v3.0.4/pup_3.0.4_Darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/DataDog/pup/releases/assets/853547913"
+url = "https://github.com/DataDog/pup/releases/download/v3.2.0/pup_3.2.0_Darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/DataDog/pup/releases/assets/857957127"
 
 [[tools.glab]]
 version = "1.135.0"
