@@ -25,14 +25,14 @@ url = "https://github.com/ast-grep/ast-grep/releases/download/0.51.3/app-aarch64
 url_api = "https://api.github.com/repos/ast-grep/ast-grep/releases/assets/753396910"
 
 [[tools.atuin]]
-version = "18.26.0"
+version = "18.27.0"
 backend = "aqua:atuinsh/atuin"
-specifiers = ["18.26.0"]
+specifiers = ["18.27.0"]
 
 [tools.atuin."platforms.macos-arm64"]
-checksum = "sha256:d339516ed61ea550b0bfd3c5376f54d1b33a76aadaa3afb8485720b9abdd1c97"
-url = "https://github.com/atuinsh/atuin/releases/download/v18.26.0/atuin-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/atuinsh/atuin/releases/assets/825289722"
+checksum = "sha256:a408a3fb974ef52e145bb849f839e6d77c5aa66ffea929f4248a9f382d508abe"
+url = "https://github.com/atuinsh/atuin/releases/download/v18.27.0/atuin-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/atuinsh/atuin/releases/assets/853082808"
 provenance = "github-attestations"
 
 [[tools.aube]]
