@@ -13,6 +13,12 @@
 			"matchManagers": ["mise"],
 			"matchDepNames": ["/^npm:@btp\\//"],
 			"registryUrls": ["https://code.jonno.dev/api/packages/btp/npm/"]
+		},
+		{
+			"description": "watchexec 2.9.0 shipped without macOS assets, so mise cannot install it",
+			"matchManagers": ["mise"],
+			"matchDepNames": ["watchexec"],
+			"allowedVersions": "!/^2\\.9\\.0$/"
 		}
 	]
 }
