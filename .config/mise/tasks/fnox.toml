@@ -3,26 +3,26 @@
 # Once a secret has a `sync` entry fnox never calls 1Password again, and the
 # cache never refreshes by itself. Run this after rotating any token.
 #
-# The cache is ~/fnox.local.toml: untracked, so ciphertext never lands in this
-# public repo, and it loads for every project under $HOME. Each command pins its
-# profile because FNOX_PROFILE=work is set on the work machine.
+# Each scope keeps its cache beside its config, untracked, so ciphertext never
+# lands in this public repo: ~/fnox.local.toml for the global secrets, and
+# ~/src/work/fnox.local.toml for the work secrets on the work machine.
 # The op provider token is a top-level keychain entry, so [files] resolves it
-# from any profile or directory without exporting it.
+# from any directory without exporting it.
 ["fnox:files"]
-description = "Write [files] entries, including the 1Password-backed kubeconfig"
+description = "Write [files] entries"
 dir = "{{env.HOME}}"
 run = "fnox files write"
 
 ["fnox:sync"]
-description = "Refresh the age-encrypted sync cache and materialise secret files"
+description = "Refresh the age-encrypted sync caches and materialise secret files"
 dir = "{{env.HOME}}"
 run = [
-  # --local-file only resolves ~/fnox.local.toml when a fnox.toml sits beside it.
+  # --local-file only resolves fnox.local.toml when a fnox.toml sits beside it.
   "test -e fnox.toml || printf '# Anchor for fnox.local.toml (see mise task fnox:sync).\\n' > fnox.toml",
   # Only 1Password values are cached; the keychain-held op token must stay the single copy.
-  "fnox -P default sync --local-file --provider age --source op --force",
-  # The work 1Password items are absent on the home machine; sync them only on work.
-  "if [ \"${FNOX_PROFILE:-}\" = work ]; then fnox -P work sync --local-file --provider age --force GITLAB_TOKEN && fnox -P review sync --local-file --provider age --force GITLAB_TOKEN; fi",
+  "fnox sync --local-file --provider age --source op --force",
+  # ~/src/work exists only on the work machine; its fnox.toml is the anchor there.
+  "if [ -e src/work/fnox.toml ]; then cd src/work && fnox sync --local-file --provider age --force GITLAB_TOKEN NPM_TOKEN CI_JOB_TOKEN GITLAB_API_TOKEN && chmod 600 fnox.local.toml; fi",
   # The cache is ciphertext, but there is no reason for it to be group-readable.
   "chmod 600 fnox.local.toml",
   "fnox files write",

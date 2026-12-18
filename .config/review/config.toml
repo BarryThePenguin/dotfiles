@@ -1,2 +1,2 @@
 [gitlab]
-token_command = ["fnox", "get", "--profile", "review", "GITLAB_TOKEN"]
+token_command = ["fnox", "get", "GITLAB_API_TOKEN"]

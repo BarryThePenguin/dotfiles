@@ -70,6 +70,9 @@ self_update.auto = true
 dotfiles.root = "~/src/btp/dotfiles"
 lockfile_mode = "generate"
 lockfile_platforms = ["macos-arm64", "linux-x64"]
+# fnox keeps these out of the shell environment, so ask for them when needed.
+github.credential_command = "fnox get GITHUB_TOKEN"
+forgejo.credential_command = "fnox get FORGEJO_TOKEN"
 
 [bootstrap.settings.macos.keyboard]
 key_repeat = 2
@@ -97,6 +100,27 @@ show_pathbar = true
 
 [bootstrap.hooks.post-repos]
 run = "git -C ~/.config/zsh/.zprezto submodule update --init --recursive"
+
+[bootstrap.macos.launchd.agents.otelcol]
+program = "~/.local/share/mise/shims/fnox"
+args = ["exec", "--only", "OTEL_CF_*", "--", "/Users/jonno/.local/share/mise/shims/otelcol-contrib", "--config", "/Users/jonno/.config/otelcol/config.yaml"]
+run_at_load = true
+keep_alive = true
+environment = { OTEL_SDK_DISABLED = "true", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
+# fnox finds ~/fnox.local.toml (the age cache) from here; launchd defaults to /.
+working_directory = "~"
+stdout_path = "~/Library/Logs/otelcol.log"
+stderr_path = "~/Library/Logs/otelcol.err.log"
+
+# fnox's audit log is append-only and never rotated by fnox itself. Keep a
+# week's reads in the live file and 90 days of compressed archives.
+[bootstrap.macos.launchd.agents.fnox-audit-rotate]
+program = "~/src/btp/dotfiles/scripts/fnox-audit-rotate.sh"
+start_interval = 604800
+nice = 10
+environment = { PATH = "/Users/jonno/.local/share/mise/shims:/usr/bin:/bin" }
+stdout_path = "~/Library/Logs/fnox-audit-rotate.log"
+stderr_path = "~/Library/Logs/fnox-audit-rotate.err.log"
 
 [bootstrap.services.mise-history]
 builtin = "history-watch"
@@ -214,5 +238,4 @@ target = "~"
 "~/.config/zellij/layouts/default.kdl" = { source = "~/src/btp/dotfiles/.config/zellij/layouts/work.kdl", mode = "symlink" }
 "~/.config/otelcol/config.yaml" = { source = "~/src/btp/dotfiles/.config/otelcol/work.yaml", mode = "symlink" }
 "~/.mcp.json/shared-servers" = { source = "~/src/btp/dotfiles/.mcp.json", merge = true }
-"~/CLAUDE.md" = { mode = "symlink" }
 "~/.claude/skills" = { source = "~/src/btp/skills/skills", mode = "symlink-each", manifest = "git" }

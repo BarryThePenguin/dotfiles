@@ -18,15 +18,6 @@ dotfile_groups = ["work"]
 # [bootstrap.brew.taps]
 # "showpad/gitlab" = "git@gitlab.com:showpad-code/devops/homebrew.git"
 
-[bootstrap.macos.launchd.agents.otelcol]
-program = "~/.local/share/mise/shims/fnox"
-args = ["exec", "--profile", "work", "--only", "OTEL_CF_*", "--", "/Users/jonno/.local/share/mise/shims/otelcol-contrib", "--config", "/Users/jonno/.config/otelcol/config.yaml"]
-run_at_load = true
-keep_alive = true
-environment = { OTEL_SDK_DISABLED = "true", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
-stdout_path = "~/Library/Logs/otelcol.log"
-stderr_path = "~/Library/Logs/otelcol.err.log"
-
 # Standalone Aspire dashboard the collector forwards to. UI http://localhost:18888;
 # anonymous, bound to localhost. OTLP is on 18889/18890 so the collector keeps
 # the standard 4317/4318. OTEL_SDK_DISABLED: the global OTEL_EXPORTER_OTLP_ENDPOINT would
@@ -43,11 +34,11 @@ stderr_path = "~/Library/Logs/aspire-dashboard.err.log"
 
 [bootstrap.macos.launchd.agents.hub]
 program = "~/.local/share/mise/shims/fnox"
-args = ["exec", "--profile", "work", "--", "hub", "serve"]
+args = ["exec", "--", "hub", "serve"]
 run_at_load = true
 keep_alive = true
-environment = { HUB_HOME = "/Users/jonno/src/assistant", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
-working_directory = "~/src/assistant"
+environment = { HUB_HOME = "/Users/jonno/src/work/assistant", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
+working_directory = "~/src/work/assistant"
 stdout_path = "~/Library/Logs/hub.log"
 stderr_path = "~/Library/Logs/hub.err.log"
 
@@ -59,7 +50,7 @@ keep_alive_on_failure = true
 throttle_interval = 60
 nice = 10
 environment = { DOTFILES = "/Users/jonno/src/btp/dotfiles", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
-working_directory = "~/src/assistant"
+working_directory = "~/src/work/assistant"
 stdout_path = "~/Library/Logs/assistant-sync.log"
 stderr_path = "~/Library/Logs/assistant-sync.err.log"
 
@@ -69,28 +60,14 @@ args = ["run", "sync"]
 start_interval = 600
 nice = 10
 environment = { DOTFILES = "/Users/jonno/src/btp/dotfiles", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
-working_directory = "~/src/assistant"
+working_directory = "~/src/work/assistant"
 stdout_path = "~/Library/Logs/assistant-sync.log"
 stderr_path = "~/Library/Logs/assistant-sync.err.log"
-
-# fnox's audit log is append-only and never rotated by fnox itself. Keep a
-# week's reads in the live file and 90 days of compressed archives.
-[bootstrap.macos.launchd.agents.fnox-audit-rotate]
-program = "~/src/btp/dotfiles/scripts/fnox-audit-rotate.sh"
-start_interval = 604800
-nice = 10
-environment = { PATH = "/Users/jonno/.local/share/mise/shims:/usr/bin:/bin" }
-stdout_path = "~/Library/Logs/fnox-audit-rotate.log"
-stderr_path = "~/Library/Logs/fnox-audit-rotate.err.log"
 
 [env]
 DOCKER_HOST = "unix:///var/run/docker.sock" # "unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')"
 TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE = "/var/run/docker.sock"
 TESTCONTAINERS_RYUK_PRIVILEGED = "true"
-CI_JOB_TOKEN = "${GITLAB_TOKEN:-}"
-NPM_TOKEN = "${GITLAB_TOKEN:-}"
-FNOX_PROFILE = "work"
-SOPS_AGE_KEY_CMD = "security find-generic-password -s fnox -a age-key -w"
 
 [tools]
 "dotnet:csharp-ls" = "0.29.0"
@@ -117,3 +94,6 @@ macos-arm64 = { url = "https://cli.coderabbit.ai/releases/{{version}}/coderabbit
 macos-x64 = { url = "https://cli.coderabbit.ai/releases/{{version}}/coderabbit-darwin-x64.zip" }
 linux-arm64 = { url = "https://cli.coderabbit.ai/releases/{{version}}/coderabbit-linux-arm64.zip" }
 linux-x64 = { url = "https://cli.coderabbit.ai/releases/{{version}}/coderabbit-linux-x64.zip" }
+
+[dotfiles]
+"~/src/work/fnox.toml" = { mode = "track" }

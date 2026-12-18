@@ -1,4 +1,5 @@
 default_provider = "op"
+env = "exec"
 
 [audit]
 enabled = true
@@ -13,18 +14,6 @@ secrets = [
 	"NOGON__APP__ACCESS_TOKEN",
 ]
 
-[profiles.work.secrets.GITLAB_TOKEN]
-provider = "op"
-value = "Showpad Gitlab/npm_read_token"
-description = "read_api token; feeds NPM_TOKEN and CI_JOB_TOKEN in mise.work.toml"
-if_missing = "error"
-
-[profiles.review.secrets.GITLAB_TOKEN]
-provider = "op"
-value = "Showpad Gitlab/token"
-description = "api-scoped token for review's draft notes"
-if_missing = "error"
-
 [providers.age]
 type = "age"
 merge = true
@@ -38,7 +27,7 @@ service = "fnox"
 [providers.op]
 type = "1password"
 vault = "Jonno"
-token = { secret = "OP_SERVICE_ACCOUNT_TOKEN" }
+token = { secret = "OP_SERVICE_ACCOUNT_TOKEN_AGENTS" }
 
 [secrets.GITHUB_TOKEN]
 provider = "op"
@@ -51,10 +40,14 @@ value = "Todoist API token"
 [secrets.NOGON__APP__ACCESS_TOKEN]
 provider = "op"
 value = "Nogon App Access Token"
+description = "Bearer for the nogon MCP server; Claude, opencode, pi and codex read it from env"
+env = true
 
 [secrets.FORGEJO_NPM_TOKEN]
 provider = "op"
 value = "Forgejo btp npm registry dev/token"
+description = "Read token for the @btp npm registry; ~/.npmrc interpolates it"
+env = true
 
 [secrets.FORGEJO_TOKEN]
 provider = "op"
@@ -63,27 +56,26 @@ value = "Forgejo Personal Access Token/token"
 [secrets.OPENCODE_API_KEY]
 provider = "op"
 value = "OpenCode Go API Key/token"
+description = "OpenCode Go key; jev and opencode-go-usage read it from the environment"
+env = true
 
 [secrets.OTEL_CF_ACCESS_CLIENT_ID]
 provider = "op"
-env = "exec"
 value = "OpenTelemetry Ingest/username"
 
 [secrets.OTEL_CF_ACCESS_CLIENT_SECRET]
 provider = "op"
-env = "exec"
 value = "OpenTelemetry Ingest/credential"
 
-[secrets.OP_SERVICE_ACCOUNT_TOKEN]
+[secrets.OP_SERVICE_ACCOUNT_TOKEN_AGENTS]
 provider = "keychain"
-value = "OP_SERVICE_ACCOUNT_TOKEN"
+value = "OP_SERVICE_ACCOUNT_TOKEN_AGENTS"
+description = "1Password service-account token with read access to the Jonno and Homelab vaults"
 if_missing = "error"
 env = false
 
 [files]
 "~/.wakatime.cfg" = { provider = "age", value = "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnTVlhcFgrSVpTR2Jkby9NUTN1a0UyR1N3WDlJRXdkVVdUdXF5MFFSaURBCjFjOWk3alUzQUo5RFhpMllLN3MwYkEwY3RBWG5mRE5tU2FmTVFwVE1YMTgKLT4gL0NRLWdyZWFzZSBMYwo3eXBXMUxqNkdncUFGd2ZNRWhtbmhIWWNZNXJYbStNSEtocHozdng2RUtQekdkTkxTei9VSzdKV0dOQ29CVjBTCkFBCi0tLSBMTnQ3UDI2MWNRYzdTc3U4dEFzck1xVmdoVW5aRDAzMnJEVGE5U1FtMWtzCofJ7NrQ0WM42cGBLOf2y5W+Yp/7EeW75uJFfzgka3OlUKMpxEUTepekwVfQ1odEQy4nHYdMEiEw7jCR94KRQsX9cy+FHJ3zPkZUPy2Clx1TOkS/d70/lA8Bh18Y/eQZU91HUDH2ReZrqwombAHWoUgLKxbyMJQ8CkbN9552M77RFb2wqVUebUp5k4xgcZf9gok=" }
-[profiles.home.files]
-"~/.kube/config" = { provider = "op", value = "op://Jonno/Kubeconfig/config" }
 
 # Short-lived git tokens. The GitHub App needs device flow enabled; fnox caches
 # the user token in the OS keyring.
