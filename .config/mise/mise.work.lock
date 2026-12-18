@@ -33,20 +33,21 @@ checksum = "sha256:1b127928d0ab5383fbeba6af3ce03adb67b43d8a8d068c4873efbe9c627a8
 url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.7.pkg"
 
 [[tools.claude-code]]
-version = "2.1.350"
+version = "2.1.351"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude-code."platforms.linux-x64"]
-checksum = "sha256:9299e9f7789244a97b771955b751a5db34b0305ea85ae7d1854d49c8ce16aa83"
+checksum = "sha256:d5d327d7263a81b8fbf8f99d72c9479af0bec2c38f7ceff7e78f997dc08136cc"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.350/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/891897381"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.351/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/892777750"
 
 [tools.claude-code."platforms.macos-arm64"]
-checksum = "sha256:4056d871142dcb2cc6f803dbcb99f07892020a9812fa474fe33d4ee2f7c8e9a9"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.350/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/891895264"
+checksum = "sha256:a0e59de7b696ce9a9c099c92a45aae9f7ba497fe3ffa83abd8d186a6d0a5b01c"
+checksum_source = "mise-versions"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.351/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/892775495"
 
 [[tools.codex]]
 version = "0.178.0"
@@ -183,7 +184,7 @@ url = "https://teamwork-graph.atlassian.com/cli/twg-darwin-arm64-v1.4.6"
 
 [[tools.viteplus]]
 version = "1.10.0"
-aube = { path = "locks/mise.work/viteplus/1.10.0", digest = "sha256:811f49ae57ad7725c397846c0f2e03f0a5c8dffa41430f32ca16812f79ce6489" }
+aube = { path = "locks/mise.work/viteplus/1.10.0", digest = "sha256:da87c1804ecf37c8e8de548533efabe9d8b1cadba81fd13012dfc34ee6d675f8" }
 backend = "npm:vite-plus"
 specifiers = ["1.10.0"]
 
