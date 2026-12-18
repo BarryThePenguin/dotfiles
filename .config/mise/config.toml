@@ -7,7 +7,7 @@ OTEL_EXPORTER_OTLP_TIMEOUT = "500"
 [tools]
 "cargo:forgejo-cli" = { version = "0.7.0", os = ["macos"] }
 "github:asciimoo/nogon" = { version = "0.22.0", os = ["macos"] }
-"github:open-telemetry/opentelemetry-collector-releases" = { version = "v0.166.0", matching_regex = "^otelcol-contrib_", os = ["macos"] }
+"github:open-telemetry/opentelemetry-collector-releases" = { version = "v0.167.0", matching_regex = "^otelcol-contrib_", os = ["macos"] }
 "github:woodpecker-ci/woodpecker" = { version = "v3.21.0", matching = "woodpecker-cli", os = ["macos"] }
 "npm:@btp/catalogue" = "2.3.0"
 "npm:@btp/catalogue-mcp" = "2.1.0"
