@@ -7,15 +7,28 @@ issue/PR/MR references and URLs through the matching tool:
 
 - GitHub (github.com) → `gh`
 - GitLab (gitlab.com or self-hosted) → `glab`
-- Forgejo (*.jonno.dev) → `fj`
+- Forgejo (*.jonno.dev) → `fj` (`fj issue view --remote origin <id>`; `--repo` is not a flag)
 
 A bare `#123` refers to the current repo's forge.
 
 ## Shell
 
-The login shell is zsh, which does not word-split unquoted variables. Put
-multi-step logic in a script with a `#!/usr/bin/env bash` shebang and run that, or
-loop over an array.
+The `shell` tool runs zsh, which does not word-split unquoted variables: in
+`for q in "a b" "c d"; do cmd $q; done`, `$q` arrives as one word. Put
+multi-step logic in a script with a `#!/usr/bin/env bash` shebang and run that,
+or wrap the loop in `bash -c '...'`; at minimum quote and loop over an array.
+
+## Git working tree
+
+Repos may already contain unrelated unstaged or pre-staged changes (including
+lockfiles). Stage only the paths you changed and check `git diff --cached`
+before committing; use `git commit --only <paths>` rather than `git add -A` or
+`git commit -a`.
+
+## fnox
+
+`fnox.toml` can be mostly ciphertext; use `fnox list`/`fnox profiles` or grep
+secret names instead of reading the whole file.
 
 ## References
 
