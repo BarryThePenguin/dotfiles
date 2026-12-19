@@ -98,9 +98,9 @@ backend = "dotnet:dotnet-ef"
 specifiers = ["11.0.1"]
 
 [[tools."dotnet:ilspycmd"]]
-version = "11.2.0.10050"
+version = "11.3.0.10298"
 backend = "dotnet:ilspycmd"
-specifiers = ["11.2.0.10050"]
+specifiers = ["11.3.0.10298"]
 
 [[tools.git-lfs]]
 version = "3.8.1"
