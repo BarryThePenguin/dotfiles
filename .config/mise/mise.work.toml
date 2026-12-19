@@ -72,7 +72,7 @@ TESTCONTAINERS_RYUK_PRIVILEGED = "true"
 [tools]
 "dotnet:csharp-ls" = "0.29.0"
 "dotnet:dotnet-ef" = "11.0.1"
-"dotnet:ilspycmd" = "11.2.0.10050"
+"dotnet:ilspycmd" = "11.3.0.10298"
 "github:DataDog/pup" = "v3.2.2"
 "npm:@augmentcode/auggie" = "1.2.3"
 aspire = "v17.0.1"
