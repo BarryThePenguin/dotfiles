@@ -164,10 +164,10 @@ checksum = "blake3:7549435d582efb74fcb3ddffb171fb22c94eaaff0fd31d84f6b68108eb8ca
 url = "https://cli.coderabbit.ai/releases/0.9.0/coderabbit-darwin-arm64.zip"
 
 [[tools."npm:@augmentcode/auggie"]]
-version = "1.2.3"
-aube = { path = "locks/mise.work/npm-augmentcode-auggie/1.2.3", digest = "sha256:52055bc3648c52bb159226f517b5a6620e08b99fd043bc8bad4f924a4925f174" }
+version = "1.3.0"
+aube = { path = "locks/mise.work/npm-augmentcode-auggie/1.3.0", digest = "sha256:b7c7fcedd6e183d874e3c49811b8f14f15791363433a9f8745d9cd075731d159" }
 backend = "npm:@augmentcode/auggie"
-specifiers = ["1.2.3"]
+specifiers = ["1.3.0"]
 
 [[tools.twg]]
 version = "1.4.6"
