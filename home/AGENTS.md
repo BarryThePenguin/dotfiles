@@ -32,6 +32,9 @@ secret names instead of reading the whole file.
 
 ## References
 
+- [Where artifacts live and how they age](~/.config/agents/artifact-families.md)
+  — filing a note, looking for a past decision, deciding whether something is a
+  runbook or a guide: name its family, home and citation here first.
 - [Connectivity failures (DNS / laptop sleep)](~/.config/agents/connectivity.md)
 - [Reading a past session (retro)](~/.config/agents/retro.md)
 - [Checking CI (Woodpecker)](~/.config/agents/ci.md)
