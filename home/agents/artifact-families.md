@@ -90,11 +90,21 @@ existing in the journal. Its header carries:
   written directly in the journal carry none.
 
 Status is **derived, never stored**: no `reviewed` line → unreviewed;
-`superseded_by` → superseded; `refuted_by` → refuted; otherwise current. A note
-is citable on existence; review is coverage, not a gate. Append-only is enforced
-per push: every removed or altered non-header line fails the check, while the
-header stays mutable. Search indexes treat the whole note as body text, so a
-reader must open the note to see its derived status.
+`superseded_by` → superseded; `refuted_by` → refuted; `withdrawn` → withdrawn;
+otherwise current. A note is citable on existence; review is coverage, not a
+gate. Append-only is enforced per push: every removed or altered non-header line
+fails the check, while the H1 and header stay mutable.
+
+The H1 carries the terminal state for search that reads no frontmatter:
+`# [SUPERSEDED] <Title>`, `# [REFUTED] <Title>` or `# [WITHDRAWN] <Title>`
+exactly when the matching `superseded_by:`, `refuted_by:` or `withdrawn:` header
+line is present; a current note has no marker and `reviewed` never appears in
+the title. The marker is the state word only — no date or successor — and is a
+required check against the header, which stays the single source of truth.
+Partial supersession still uses `[SUPERSEDED]`, with the delta in the header or
+blockquote prose. Flagging edits only the H1: filename and address stay
+unchanged, and `index:watch` / `index:refresh` carry the title to the index. No
+body banner, separate notice note, filename token or index owns status.
 
 ### runbook
 
@@ -130,12 +140,38 @@ Two rules, and one constant:
   removed or altered non-header lines fail the check; additions pass.
 - **Living** — the body is edited in place, and the artifact owes its reader
   currency, with the header carrying the evidence that it is current.
-- **The header is always mutable** — status, `reviewed`, amendments and lineage
-  lines are edited to stay true, whatever the body rule. That is the one place a
-  session changes an append-only artifact.
+- **The header — and a knowledge note's H1 — is always mutable** — status,
+  `reviewed`, amendments, lineage and `withdrawn` lines are edited to stay true,
+  whatever the body rule. That is the one place a session changes an append-only
+  artifact.
 
 Every family ends the same way: the header tells a reader what to trust and what
 to check.
+
+## Deletion and withdrawal
+
+**Append-only families are permanent.** A decision record, investigation,
+incident record or knowledge note is never deleted — including a file carrying
+only header lines — and the per-push check fails its removal. Retirement is a
+header fact: `withdrawn: <YYYY-MM-DD> — <reason>` retires an artifact with no
+successor (obsolete, out of scope or filed in error). The reason is non-empty,
+any session may add it, and the header stays mutable and correctable. It is
+additive: existing required header fields keep their meaning.
+
+`refuted_by`, `superseded_by` and `withdrawn` are the three terminal relations
+and are mutually exclusive — one per artifact; the check fails more than one.
+Nothing expires: no artifact leaves its index or becomes uncitable by age,
+review state or terminal state. Only a journal knowledge note projects its
+terminal relation into the title (see above); in-repo families carry no title
+marker and rely on their visible headers.
+
+**Living families delete as ordinary edits.** A runbook, guide or standard has
+no tombstone or redirect: the same change removes its index line and updates any
+links or pointers that named it; git history is the audit record. A runbook
+worth keeping as a record is marked `HISTORICAL`. There is no erasure exception:
+a mis-filed or duplicate artifact in an append-only family is withdrawn, and a
+committed secret is an incident handled by rotating it — the artifact policy
+cannot uncommit history.
 
 ## The middle case: promote, never copy
 
