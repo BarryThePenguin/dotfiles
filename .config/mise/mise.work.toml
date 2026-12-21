@@ -70,7 +70,7 @@ TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE = "/var/run/docker.sock"
 TESTCONTAINERS_RYUK_PRIVILEGED = "true"
 
 [tools]
-"dotnet:csharp-ls" = "0.29.0"
+"dotnet:csharp-ls" = "0.30.0"
 "dotnet:dotnet-ef" = "11.0.1"
 "dotnet:ilspycmd" = "11.3.0.10298"
 "github:DataDog/pup" = "v3.2.2"
