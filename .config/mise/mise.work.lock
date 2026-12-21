@@ -136,19 +136,19 @@ url = "https://github.com/DataDog/pup/releases/download/v3.2.2/pup_3.2.2_Darwin_
 url_api = "https://api.github.com/repos/DataDog/pup/releases/assets/866263006"
 
 [[tools.glab]]
-version = "1.138.0"
+version = "1.139.0"
 backend = "gitlab:gitlab-org/cli"
-specifiers = ["v1.138.0"]
+specifiers = ["v1.139.0"]
 
 [tools.glab."platforms.linux-x64"]
-checksum = "sha256:e05114f037d4d93a80003c410473c271421808c2939163d490fc30d4107d9971"
-url = "https://gitlab.com/gitlab-org/cli/-/releases/v1.138.0/downloads/glab_1.138.0_linux_amd64.tar.gz"
-url_api = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1%2E138%2E0/glab_1%2E138%2E0_linux_amd64%2Etar%2Egz"
+checksum = "sha256:29450bcad663009f2d8ba8cd22ecf0898ab57b78e73ec4761bdf3d957665c0ba"
+url = "https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_linux_amd64.tar.gz"
+url_api = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1%2E139%2E0/glab_1%2E139%2E0_linux_amd64%2Etar%2Egz"
 
 [tools.glab."platforms.macos-arm64"]
-checksum = "sha256:cb55e007079663a9a5ecb76dc18e546b8c516d187c2d05db500ab5cae9135c18"
-url = "https://gitlab.com/gitlab-org/cli/-/releases/v1.138.0/downloads/glab_1.138.0_darwin_arm64.tar.gz"
-url_api = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1%2E138%2E0/glab_1%2E138%2E0_darwin_arm64%2Etar%2Egz"
+checksum = "sha256:29d99245accde3b4d20db2ca4cff3f5cb52fa53dde7622ea1582475fc6efee84"
+url = "https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_darwin_arm64.tar.gz"
+url_api = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1%2E139%2E0/glab_1%2E139%2E0_darwin_arm64%2Etar%2Egz"
 
 [[tools."http:coderabbit"]]
 version = "0.9.0"
