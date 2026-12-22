@@ -504,15 +504,15 @@ url = "https://github.com/watchexec/watchexec/releases/download/v2.9.1/watchexec
 url_api = "https://api.github.com/repos/watchexec/watchexec/releases/assets/869127227"
 
 [[tools.workmux]]
-version = "0.1.287"
+version = "0.1.288"
 backend = "github:raine/workmux"
-specifiers = ["v0.1.287"]
+specifiers = ["v0.1.288"]
 
 [tools.workmux."platforms.macos-arm64"]
-checksum = "sha256:91d0dc6b695ceaee5d83b93d50905a08fa64de7e6131b8967bb46b7c253ba18b"
+checksum = "sha256:d10676508b5455ba048694bbbef7ac33d31491679420efd8c590d4041f3bbfdc"
 checksum_source = "mise-versions"
-url = "https://github.com/raine/workmux/releases/download/v0.1.287/workmux-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/raine/workmux/releases/assets/876730145"
+url = "https://github.com/raine/workmux/releases/download/v0.1.288/workmux-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/raine/workmux/releases/assets/881962362"
 
 [[tools.yq]]
 version = "4.55.1"
