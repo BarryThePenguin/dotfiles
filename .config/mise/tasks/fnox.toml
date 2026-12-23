@@ -3,9 +3,10 @@
 # Once a secret has a `sync` entry fnox never calls 1Password again, and the
 # cache never refreshes by itself. Run this after rotating any token.
 #
-# Each scope keeps its cache beside its config, untracked, so ciphertext never
-# lands in this public repo: ~/fnox.local.toml for the global secrets, and
-# ~/src/work/fnox.local.toml for the work secrets on the work machine.
+# The cache sits beside its anchor in ~/fnox.local.toml, untracked, so
+# ciphertext never lands in this public repo. ~/fnox.toml is a tracked dotfile
+# with a work variant, so on the work machine it also holds the work secrets
+# and the same sync caches them.
 # The op provider token is a top-level keychain entry, so [files] resolves it
 # from any directory without exporting it.
 ["fnox:files"]
@@ -21,8 +22,6 @@ run = [
   "test -e fnox.toml || printf '# Anchor for fnox.local.toml (see mise task fnox:sync).\\n' > fnox.toml",
   # Only 1Password values are cached; the keychain-held op token must stay the single copy.
   "fnox sync --local-file --provider age --source op --force",
-  # ~/src/work exists only on the work machine; its fnox.toml is the anchor there.
-  "if [ -e src/work/fnox.toml ]; then cd src/work && fnox sync --local-file --provider age --force GITLAB_TOKEN NPM_TOKEN CI_JOB_TOKEN GITLAB_API_TOKEN && chmod 600 fnox.local.toml; fi",
   # The cache is ciphertext, but there is no reason for it to be group-readable.
   "chmod 600 fnox.local.toml",
   "fnox files write",
