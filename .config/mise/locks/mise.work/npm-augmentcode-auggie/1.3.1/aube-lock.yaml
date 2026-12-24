@@ -9,13 +9,13 @@ importers:
   .:
     dependencies:
       '@augmentcode/auggie':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.3.1
+        version: 1.3.1
 
 packages:
 
-  '@augmentcode/auggie@1.3.0':
-    resolution: {integrity: sha512-4cuZca3EdbBOGgUw7KSxETr3ZJaVoYJvHZMKAWims4BqZPUNY6rBRIxSuevr3U3Et+OXfGnJmaslSU55kw3M3w==}
+  '@augmentcode/auggie@1.3.1':
+    resolution: {integrity: sha512-2hjm4/022mWJUPECEtxYrj7ntochj8aXpfzdHBxesIJA0AgTucT3cHvKyldKjgEWqYZNCQJUHSHtUtRN0n/iqA==}
     engines: {node: '>=22.19.0'}
     hasBin: true
 
@@ -30,7 +30,7 @@ packages:
 
 snapshots:
 
-  '@augmentcode/auggie@1.3.0':
+  '@augmentcode/auggie@1.3.1':
     optionalDependencies:
       koffi: 2.16.3
       node-pty: 1.2.0-beta.14
