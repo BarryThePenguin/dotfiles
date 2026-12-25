@@ -36,6 +36,8 @@ value = "GitHub Readonly Personal Access Token/token"
 [secrets.TODOIST_API_TOKEN]
 provider = "op"
 value = "Todoist API token"
+description = "Todoist API token; issue-tools and doist read it from the environment"
+env = true
 
 [secrets.NOGON__APP__ACCESS_TOKEN]
 provider = "op"
@@ -52,6 +54,8 @@ env = true
 [secrets.FORGEJO_TOKEN]
 provider = "op"
 value = "Forgejo Personal Access Token/token"
+description = "Forgejo token; issue-tools reads it from the environment"
+env = true
 
 [secrets.OPENCODE_API_KEY]
 provider = "op"
