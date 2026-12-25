@@ -49,7 +49,7 @@ stderr_path = "~/Library/Logs/life-sync.err.log"
 "brew-cask:zed" = "latest"
 
 [tools]
-"github:SigNoz/signoz-mcp-server" = "v1.1.1"
+"github:SigNoz/signoz-mcp-server" = "v1.2.0"
 "npm:@opencode/browse" = { version = "0.4.0", allow_low_downloads = true }
 copilot = "v1.0.128"
 cosign = "3.1.7"
