@@ -32,7 +32,7 @@ assert() { # assert <case-name> <needle>...
   out="$(PATH="$shimdir:$PATH" mise run net:check 2>&1)"
   bad=0
   for needle in "$@"; do
-    printf '%s' "$out" | grep -qF -- "$needle" || { bad=1; printf '  FAIL  %s -- missing: %s\n' "$name" "$needle"; }
+    grep -qF -- "$needle" <<<"$out" || { bad=1; printf '  FAIL  %s -- missing: %s\n' "$name" "$needle"; }
   done
   if [ "$bad" = 0 ]; then
     printf '  ok    %s\n' "$name"
