@@ -31,7 +31,7 @@ OTEL_EXPORTER_OTLP_TIMEOUT = "500"
 "npm:@typespec/compiler" = { version = "1.19.0", os = ["macos"] }
 "npm:prettier" = "3.10.3"
 "npm:typescript-language-server" = { version = "6.1.0", os = ["macos"] }
-"npm:typescript" = { version = "7.0.2", os = ["macos"] }
+"npm:typescript" = { version = "7.1.2", os = ["macos"] }
 age = { version = "1.4.0", os = ["macos"] }
 ast-grep = { version = "0.51.4", os = ["macos"] }
 atuin = { version = "18.29.0", os = ["macos"] }
