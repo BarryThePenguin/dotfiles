@@ -30,6 +30,11 @@ before committing; use `git commit --only <paths>` rather than `git add -A` or
 `fnox.toml` can be mostly ciphertext; use `fnox list`/`fnox profiles` or grep
 secret names instead of reading the whole file.
 
+The shell does not inherit fnox secrets. When a command needs a token or other
+credential, run it as `fnox exec --only <NAME> -- <cmd>` (names from
+`fnox list`; e.g. `fnox exec --only GITHUB_TOKEN -- gh …`). Commands that need
+no secret run bare.
+
 ## References
 
 - [Where artifacts live and how they age](~/.config/agents/artifact-families.md)
