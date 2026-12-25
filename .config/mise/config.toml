@@ -57,7 +57,7 @@ rust = { version = "1.100.1", mr_boxington = true, os = ["macos"] }
 shellcheck = { version = "0.12.0", os = ["macos"] }
 sops = { version = "3.13.3", os = ["macos"] }
 starship = { version = "1.28.0", os = ["macos"] }
-usage = { version = "7.6.0", workflow = "publish-cli.yml", os = ["macos"] }
+usage = { version = "7.6.1", workflow = "publish-cli.yml", os = ["macos"] }
 uv = { version = "0.13.17", os = ["macos"] }
 watchexec = { version = "2.9.1", os = ["macos"] }
 workmux = { version = "v0.1.289", os = ["macos"] }
