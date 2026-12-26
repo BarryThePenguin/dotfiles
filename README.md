@@ -11,7 +11,7 @@ $ curl -fsSL https://raw.githubusercontent.com/BarryThePenguin/dotfiles/main/bin
 
 `bin/bootstrap` installs mise, clones this repo to `~/src/btp/dotfiles`, then runs `mise bootstrap --yes`. Pass a profile (`home`, `work` or `devcontainer`) with `bash -s work`; it is saved to `~/.config/mise/miserc.local.toml`, and the default is `home`. To preview, run `mise bootstrap --dry-run` from the clone.
 
-[AGENTS.md](AGENTS.md) describes the repo layout and how to run commands with secrets via `scripts/with-secrets`.
+[AGENTS.md](AGENTS.md) describes the repo layout and how to run commands with secrets via `scripts/with-secrets`. Operational commands are `just` recipes (`just --list`), with their bash logic in `scripts/`.
 
 ## Includes
 

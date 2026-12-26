@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="Probe laptop network + clusters; run FIRST when any tool fails (laptop slept)"
-#MISE env={ NET_CHECK_CONTEXTS = "cozylab-readonly kubernetes-homelab" }
+# Probe laptop network + clusters; run FIRST when any tool fails (laptop slept).
 
-# --- net: laptop/cluster reachability (post-sleep failures) ---
+# --- laptop/cluster reachability (post-sleep failures) ---
 #
 # The laptop sleeps while unattended, and on wake macOS has lost its DNS
 # configuration: scutil --dns reports no resolver, so every Go binary (gh)
@@ -15,6 +14,7 @@
 # NET_CHECK_CONTEXTS is overridable on machines without these kubeconfig
 # contexts; a context that does not exist is skipped rather than failed.
 set -u
+NET_CHECK_CONTEXTS="${NET_CHECK_CONTEXTS:-cozylab-readonly kubernetes-homelab}"
 PASS=0; FAIL=0
 check() { # check <label> <ok|skip|fail> <detail>
   if [ "$2" = ok ]; then printf '  ok    %s\n' "$1"; PASS=$((PASS+1))
@@ -64,7 +64,7 @@ echo "laptop: resolver=$R route=$NET public-dns=$([ -n "$PUB_IP" ] && echo up ||
 if [ "$R" = fail ]; then
   echo "diagnosis: LAPTOP SLEPT -- macOS lost its DNS configuration; the clusters were never reached"
   echo "            reads still work: curl --resolve <host>:443:\$(dig +short <host>)"
-  echo "            repair:           sudo killall -HUP mDNSResponder (or toggle Wi-Fi), then re-run mise net:check"
+  echo "            repair:           sudo killall -HUP mDNSResponder (or toggle Wi-Fi), then re-run just net-check"
 elif [ "$NET" = down ]; then
   echo "diagnosis: OFF-NETWORK -- no default route; reconnect before anything else"
 elif [ "$FAIL" -gt 0 ]; then

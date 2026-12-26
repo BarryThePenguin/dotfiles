@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Regression test for the net:check diagnosis logic in
-# .config/mise/tasks/net/check.
+# Regression test for the net-check diagnosis logic in
+# scripts/net-check.
 #
 # Guards the 2026-10-13 bug: the resolver probe grepped `scutil --dns` for
 # "DNS configuration" -- a substring of the *absence* message "No DNS
@@ -13,6 +13,8 @@
 # real task. Hermetic: no cluster, no network.
 set -uo pipefail
 
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+script="$repo/scripts/net-check"
 shimdir="$(mktemp -d)"
 trap 'rm -rf "$shimdir"' EXIT
 
@@ -29,7 +31,7 @@ shim kubectl "case \$1 in config) exit 0 ;; esac; exit 0"
 fail=0
 assert() { # assert <case-name> <needle>...
   name="$1"; shift
-  out="$(PATH="$shimdir:$PATH" mise run net:check 2>&1)"
+  out="$(PATH="$shimdir:$PATH" "$script" 2>&1)"
   bad=0
   for needle in "$@"; do
     grep -qF -- "$needle" <<<"$out" || { bad=1; printf '  FAIL  %s -- missing: %s\n' "$name" "$needle"; }
@@ -77,5 +79,5 @@ shim curl 'echo 200'
 shim route 'exit 0'
 assert "wan-egress skipped" "skip  wan-egress" "diagnosis: laptop healthy"
 
-if [ "$fail" = 0 ]; then echo "net:check test: PASS"; else echo "net:check test: FAIL"; fi
+if [ "$fail" = 0 ]; then echo "net-check test: PASS"; else echo "net-check test: FAIL"; fi
 exit "$fail"

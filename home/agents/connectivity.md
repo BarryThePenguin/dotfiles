@@ -7,13 +7,13 @@ the router) still works.
 
 Run the probe first, investigate second:
 
-    mise net:check
+    just net-check
 
 It prints `LAPTOP SLEPT`, `OFF-NETWORK`, or `cluster-side` (laptop
 healthy, the cluster is at fault). Respond by diagnosis:
 
 - `LAPTOP SLEPT`: the laptop _was_ asleep and woke with broken DNS — it is
-  awake now, so the repair applies. Run `mise net:fix` (which repairs what
+  awake now, so the repair applies. Run `just net-fix` (which repairs what
   it can and hands off any sudo steps it can't), then re-run the probe.
 - `OFF-NETWORK`: stop retrying network tools; tell the user to reconnect.
   No repair command exists.

@@ -20,24 +20,26 @@ working_directory = "~/src/btp/life"
 stdout_path = "~/Library/Logs/hub.log"
 stderr_path = "~/Library/Logs/hub.err.log"
 
+# life-sync watches the life checkout with watchexec and runs its sync script
+# debounced; the interval agent runs the same script every 600 seconds.
 [bootstrap.macos.launchd.agents.life-sync-watch]
-program = "~/.local/bin/mise"
-args = ["watch", "sync"]
+program = "/Users/jonno/.local/share/mise/shims/watchexec"
+args = ["--debounce", "2s", "--ignore", ".git", "--ignore", "data", "--", "/Users/jonno/src/btp/life/scripts/sync"]
 run_at_load = true
 keep_alive_on_failure = true
 throttle_interval = 60
 nice = 10
-environment = { DOTFILES = "/Users/jonno/src/btp/dotfiles", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
+environment = { DOTFILES = "/Users/jonno/src/btp/dotfiles", PATH = "/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
 working_directory = "~/src/btp/life"
 stdout_path = "~/Library/Logs/life-sync.log"
 stderr_path = "~/Library/Logs/life-sync.err.log"
 
 [bootstrap.macos.launchd.agents.life-sync]
-program = "~/.local/bin/mise"
-args = ["run", "sync"]
+program = "~/src/btp/life/scripts/sync"
+args = []
 start_interval = 600
 nice = 10
-environment = { DOTFILES = "/Users/jonno/src/btp/dotfiles", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
+environment = { DOTFILES = "/Users/jonno/src/btp/dotfiles", PATH = "/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
 working_directory = "~/src/btp/life"
 stdout_path = "~/Library/Logs/life-sync.log"
 stderr_path = "~/Library/Logs/life-sync.err.log"

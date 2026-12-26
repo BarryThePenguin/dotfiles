@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Re-fetch vendored skills at the commits pinned in skills.toml, and prune the ones no longer wanted"
-#MISE quiet=true
-#MISE dir="{{cwd}}"
-set -euo pipefail
-exec skills sync "$@"

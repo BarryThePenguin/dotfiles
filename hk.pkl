@@ -8,18 +8,19 @@ local linters = new Mapping<String, Step> {
     // scripts/fix-gpg) are beyond shellcheck, so the files are listed.
     ["shellcheck"] = new Step {
         glob = List(
-            ".config/mise/tasks/net/*",
             "bin/bootstrap",
             "scripts/*.sh",
+            "scripts/net-check",
+            "scripts/net-fix",
             "scripts/with-secrets",
             "scripts/refresh-secrets"
         )
         check = "shellcheck {{files}}"
     }
-    // shellcheck cannot see a logic bug in a bash task. Run the net:check
-    // regression test whenever the task or its test changes.
+    // shellcheck cannot see a logic bug in a bash script. Run the net-check
+    // regression test whenever the script or its test changes.
     ["net_check_test"] = new Step {
-        glob = List(".config/mise/tasks/net/check", "scripts/net-check.test.sh")
+        glob = List("scripts/net-check", "scripts/net-check.test.sh")
         check = "scripts/net-check.test.sh"
     }
     // with-secrets resolves live/cached secrets. Its hermetic stub test guards
