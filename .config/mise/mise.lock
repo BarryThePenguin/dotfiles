@@ -226,13 +226,13 @@ url = "https://github.com/FiloSottile/mkcert/releases/download/v1.4.4/mkcert-v1.
 url_api = "https://api.github.com/repos/FiloSottile/mkcert/releases/assets/63709954"
 
 [[tools.mr-boxington]]
-version = "2.2.0"
+version = "2.3.0"
 backend = "packslip:github.com/jdx/mr-boxington"
-specifiers = ["v2.2.0"]
+specifiers = ["v2.3.0"]
 
 [tools.mr-boxington."platforms.macos-arm64"]
-checksum = "sha256:98e1015f18f6b90c27365f0721f6ded9af5def1dbe5cb07ee2c1f253002eef72"
-url = "https://github.com/jdx/mr-boxington/releases/download/v2.2.0/mbx-aarch64-apple-darwin.tar.gz"
+checksum = "sha256:67e7fe1fb7bc980f3b651a05189e63bcc6f31e5da9cbad4ba8c771021bee8752"
+url = "https://github.com/jdx/mr-boxington/releases/download/v2.3.0/mbx-aarch64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
 repository_ids = { repository = "1340721957" }
 
