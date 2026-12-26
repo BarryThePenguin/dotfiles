@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Fail if an executable is provided by both the Nix profile and mise shims.
+# NIX_BIN_DIRS and MISE_SHIMS override the default locations.
+set -euo pipefail
+
+nix_dirs="${NIX_BIN_DIRS:-/etc/profiles/per-user/${USER}/bin:/run/current-system/sw/bin:${HOME}/.nix-profile/bin}"
+shim_dir="${MISE_SHIMS:-${HOME}/.local/share/mise/shims}"
+
+list_bins() { # list_bins <colon-separated directories>
+  local dirs="$1" dir file
+  local -a parts=()
+  IFS=':' read -r -a parts <<<"$dirs"
+  for dir in "${parts[@]}"; do
+    [ -d "$dir" ] || continue
+    for file in "$dir"/*; do
+      [ -f "$file" ] && [ -x "$file" ] || continue
+      basename "$file"
+    done
+  done | sort -u
+}
+
+nix_bins="$(list_bins "$nix_dirs")"
+mise_bins="$(list_bins "$shim_dir")"
+overlap="$(comm -12 <(printf '%s\n' "$nix_bins" | sed '/^$/d') <(printf '%s\n' "$mise_bins" | sed '/^$/d'))"
+
+if [ -n "$overlap" ]; then
+  printf 'shadowing-audit: executable(s) provided by both Nix and mise shims:\n' >&2
+  printf '%s\n' "$overlap" | sed 's/^/  /' >&2
+  exit 1
+fi
+printf 'shadowing audit: PASS (no executable shared by Nix and mise shims)\n'

@@ -2,11 +2,11 @@
 	"name": "Portable Dev Env",
 	"image": "mcr.microsoft.com/devcontainers/base:ubuntu",
 	"features": {
-		"ghcr.io/devcontainers-extra/features/mise:1": {}
+		"ghcr.io/devcontainers/features/nix:1": {}
 	},
 	"customizations": {
 		"vscode": {
-			"extensions": ["hverlin.mise-vscode"]
+			"extensions": ["jnoortheen.nix-ide"]
 		}
 	},
 	"remoteUser": "vscode",

@@ -29,3 +29,27 @@ browse-extension *args:
 # Pair the browse browser extension with this machine's relay.
 browse-pair *args:
     @browse pair {{args}}
+
+# Refresh the committed SOPS/age caches from 1Password.
+refresh-secrets:
+    @scripts/refresh-secrets
+
+# Clone the mutable repositories the machine configuration and launchd agents need.
+bootstrap-repos:
+    @scripts/bootstrap-repos
+
+# Diff nix/dotfiles-manifest.nix against git ls-files (fails on undeclared files).
+dotfiles-audit:
+    @scripts/dotfiles-audit
+
+# Fail if Nix and mise shims both provide an executable.
+shadowing-audit:
+    @scripts/shadowing-audit
+
+# Build the nix-darwin configuration without switching (profile: home or work).
+darwin-build profile="home":
+    @scripts/darwin-switch {{profile}} --build
+
+# Apply the nix-darwin configuration for a profile (profile: home or work).
+darwin-switch profile="home":
+    @scripts/darwin-switch {{profile}}

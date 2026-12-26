@@ -2,17 +2,29 @@
 set -euo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/src/btp/dotfiles}"
-MISE_CONFIG="$DOTFILES_DIR/.config/mise/config.toml"
+PROFILE="${1:-home}"
+
+case "$PROFILE" in
+  home|work|devcontainer) ;;
+  *)
+    printf 'usage: %s [home|work|devcontainer]\n' "$0" >&2
+    exit 2
+    ;;
+esac
 
 export DOTFILES="$DOTFILES_DIR"
+export PATH="/nix/var/nix/profiles/default/bin:$PATH"
 
-# Optional profile (home, work, devcontainer); recorded for this machine only.
-PROFILE="${1:-}"
-
-if ! command -v mise &>/dev/null; then
-  echo "Installing mise..."
-  curl https://mise.run | sh
-  eval "$(mise activate bash)"
+if ! command -v nix &>/dev/null; then
+  echo "Installing Determinate Nix..."
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    curl --proto '=https' --tlsv1.2 -fsSL https://install.determinate.systems/nix \
+      | sh -s -- install --determinate --no-confirm
+  else
+    curl --proto '=https' --tlsv1.2 -fsSL https://install.determinate.systems/nix \
+      | sh -s -- install linux --init none --determinate --no-confirm
+  fi
+  export PATH="/nix/var/nix/profiles/default/bin:$PATH"
 fi
 
 if [[ ! -d "$DOTFILES_DIR" ]]; then
@@ -21,13 +33,16 @@ if [[ ! -d "$DOTFILES_DIR" ]]; then
   git clone https://github.com/barrythepenguin/dotfiles.git "$DOTFILES_DIR"
 fi
 
-echo "Trusting config..."
-mise trust "$MISE_CONFIG"
+"$DOTFILES_DIR/scripts/bootstrap-repos"
 
-if [[ -n "$PROFILE" ]]; then
-  mkdir -p "$HOME/.config/mise"
-  printf 'env = ["%s"]\n' "$PROFILE" > "$HOME/.config/mise/miserc.local.toml"
+if [[ "$PROFILE" == "devcontainer" ]]; then
+  echo "Applying devcontainer home-manager configuration..."
+  nix run \
+    "github:nix-community/home-manager/b6cc56a63aff4bbf35f9b147820d3ff55a4acdce#home-manager" \
+    -- switch --flake "$DOTFILES_DIR#devcontainer"
+  if command -v direnv &>/dev/null; then
+    direnv allow "$DOTFILES_DIR" || true
+  fi
+else
+  "$DOTFILES_DIR/scripts/darwin-switch" "$PROFILE"
 fi
-
-echo "Bootstrapping..."
-MISE_CONFIG_FILE="$MISE_CONFIG" mise bootstrap --yes

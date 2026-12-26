@@ -13,7 +13,11 @@ local linters = new Mapping<String, Step> {
             "scripts/net-check",
             "scripts/net-fix",
             "scripts/with-secrets",
-            "scripts/refresh-secrets"
+            "scripts/refresh-secrets",
+            "scripts/bootstrap-repos",
+            "scripts/darwin-switch",
+            "scripts/dotfiles-audit",
+            "scripts/shadowing-audit"
         )
         check = "shellcheck {{files}}"
     }

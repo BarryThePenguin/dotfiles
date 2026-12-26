@@ -1,35 +1,96 @@
 # AGENTS.md
 
-Personal dotfiles for macOS, managed by [mise](https://mise.jdx.dev/). Files in this repo are symlinked into `$HOME`; editing a tracked file here edits the live config.
+Personal dotfiles for macOS. The machine's packages, macOS defaults,
+Homebrew casks/apps, launchd agents, dotfile links and shell environment are
+declared in the root Nix flake (`flake.nix`, modules in `nix/`), applied with
+nix-darwin and home-manager. Files in this repo are still symlinked into
+`$HOME` with out-of-store symlinks; editing a tracked file here edits the live
+config.
 
 ## Layout
 
 ```
-.config/          XDG config, mirrors ~/.config (mise, git, zsh, opencode, ssh, …)
+.config/          XDG config, mirrors ~/.config (mise hold-backs, git, zsh, hk, ssh, …)
 .zprezto-contrib/ custom prezto modules
 home/             `home` profile files: ~/AGENTS.md and ~/.config/agents
 work/             `work` profile files: ~/CLAUDE.md
 scripts/          executable helpers, each with a shebang
-justfile          task entry points (net, retro, skills, browse)
+justfile          task entry points (net, retro, skills, browse, nix audits)
+nix/              nix-darwin + home-manager modules, package lists, dotfile manifest
 docs/agents/      per-skill config (issue tracker, triage labels, domain docs)
+docs/adr/         machine-state decision records
 .zshenv           sets ZDOTDIR; always sourced
 ```
 
-## Mise config
+## Machine state (Nix)
 
-- `.config/mise/config.toml` is the global config, linked to `~/.config/mise`. It declares tools, brew/mas packages and every `[dotfiles]` entry. CI reads this same file, limited to `hk`, `node` and `npm:prettier` by `MISE_ENABLE_TOOLS` in `.github/workflows/check.yml`; declare each tool once, because Renovate runs `mise lock` per config file and drops the lockfile of a duplicate declaration.
-- Profiles: `env` in `~/.config/mise/miserc.local.toml` (untracked, per machine; `home`, `work` or `devcontainer`) loads `.config/mise/mise.<profile>.toml`, which selects `dotfile_groups` and adds per-profile packages, launchd agents and tools. The tracked `miserc.toml` defaults to `home`; `mise -E <profile>` overrides it for one run.
-- `.config/mise/locks/` is generated; regenerate it with mise instead of editing.
-- Operational commands are `just` recipes (`just --list`) whose bash logic lives in `scripts/`: `just net-check`, `just net-fix`, `just retro-dump-session`, `just skills-sync`, `just skills-update`, `just browse-extension`, `just browse-pair`. Run `just net-check` first when a tool fails after laptop sleep.
+- `flake.nix` + `flake.lock` pin nixpkgs, nix-darwin, home-manager and
+  Determinate Nix. `darwinConfigurations.home` and `.work` are the two macOS
+  profiles; `homeConfigurations.devcontainer` is the Linux devcontainer profile
+  and `devShells.<system>.default` is this repo's dev shell (also used by
+  direnv via `.envrc`).
+- `nix/packages.nix` owns the tools Nix qualifies for; `nix/homebrew.nix` owns
+  brews/casks/MAS apps/taps; `nix/darwin.nix` owns defaults, launchd and the
+  Determinate settings; `nix/home.nix` owns the shell environment and direnv.
+- **One owner per tool.** Moving a tool to Nix means deleting it from
+  `.config/mise/*.toml` in the same change; `just shadowing-audit` fails if
+  Nix and mise shims both provide a name. Homebrew and Nix lists must not
+  overlap either.
+- `.config/mise/` now holds only the shrinking hold-back list, each entry
+  commented with why (missing from nixpkgs, materially behind, `auto_update =
+latest`, or the internal `@btp` npm packages awaiting ticket 73's global npm
+  manifest). `otelcol-contrib` and `watchexec` moved to Nix; `hub` and
+  `aspire` are ticket-73 launchd hold-backs.
+- Apply a profile with `just darwin-switch home` (or `work`); preview with
+  `just darwin-build home` (`scripts/darwin-switch [home|work] [--build]`).
+  Never switch on a machine you are not applying to without reading the ADR.
+  Profiles: home/work are chosen by `darwinConfigurations.<profile>`. During
+  the transition `scripts/darwin-switch` with no argument reads the old
+  `~/.config/mise/miserc.local.toml`.
+- Clean-machine setup is `bin/bootstrap [home|work|devcontainer]`: installs
+  Determinate Nix, clones this repo, runs `scripts/bootstrap-repos`, then
+  applies the profile. `scripts/bootstrap-repos` clones the mutable checkouts
+  (Nix cannot own them).
+- Dotfile links use `config.lib.file.mkOutOfStoreSymlink` for live-edit
+  semantics. `nix/dotfiles-manifest.nix` explicitly enumerates managed files
+  because Nix cannot run `git ls-files` in pure evaluation; after adding or
+  removing a tracked file in a managed directory, update it and run
+  `just dotfiles-audit` (`scripts/dotfiles-audit`) so the drift check stays
+  clean. The old `symlink-each`/`template`/`merge` modes are preserved;
+  `mode = "track"` entries were mise history only and are not dotfile links.
+- launchd agents live in `nix/darwin.nix` (`launchd.user.agents`) and run
+  declared binaries plus `scripts/with-secrets` — no mise shims.
+- `docs/adr/0001-adopt-nix-darwin.md` records the daemon-ownership decision,
+  the Homebrew reconciliation, the measured nixpkgs availability table and the
+  hold-back list.
 
-## Dotfiles
+## Operational commands
 
-Declare a new link under `[dotfiles]`, then apply with `mise bootstrap --only dotfiles,repos,tools --yes` (until the Nix migration owns dotfile links). Preview with `mise bootstrap --dry-run`.
+`just` recipes (`just --list`) are the entry points; bash logic lives in
+`scripts/`: `just net-check`, `just net-fix`, `just retro-dump-session`,
+`just skills-sync`, `just skills-update`, `just browse-extension`,
+`just browse-pair`, `just refresh-secrets`, `just bootstrap-repos`,
+`just dotfiles-audit`, `just shadowing-audit`, `just darwin-build`,
+`just darwin-switch`. Run `just net-check` first when a tool fails after
+laptop sleep.
 
-- Prefer `symlink-each` with `manifest = "git"` for a directory an app also writes into (`1Password`, `gh`, `mise`, `zellij`, `zsh`). A plain `symlink` makes the app write its state into this repo.
-- To vary a file per profile, link each profile's variant to one fixed path from its `[dotfile_groups.<profile>.entries]` (zellij's `layouts/default.kdl` links `home.kdl` or `work.kdl`), so consumers need no profile lookup.
-- `git add` a new file in a `symlink-each` directory before installing; only tracked files link.
-- GitHub CLI merges shared aliases into `gh/config.yml` and tracks `gh/hosts.yml` separately.
+## Mise config (hold-backs only)
+
+- `.config/mise/config.toml` is the global config, linked to `~/.config/mise`.
+  It now declares only the hold-back tools (plus their lock files and
+  credential commands); machine packages, defaults, launchd, dotfiles and
+  environment moved to Nix and were removed from mise in the same change.
+- Profiles: `env` in `~/.config/mise/miserc.local.toml` (untracked, per
+  machine; `home` or `work`) loads `.config/mise/mise.<profile>.toml` for the
+  remaining per-profile hold-backs. The tracked `miserc.toml` defaults to
+  `home`; `mise -E <profile>` overrides it for one run. CI no longer relies on
+  this file for the machine gate; the repo devShell provides hk/node/prettier.
+- `.config/mise/locks/` is generated; regenerate it with mise instead of
+  editing. Keep each tool declared once.
+- Hold-backs are listed with comments in the mise files and measured in
+  `docs/adr/0001-adopt-nix-darwin.md`. Re-probe nixpkgs with the plan's
+  `nixprobe` before moving one; delete it from mise and add it to
+  `nix/packages.nix` together.
 
 ## Secrets
 
@@ -67,7 +128,10 @@ name and its 1Password item/field reference.
 
 ## Verify
 
-`hk check --all` is the gate; its steps live in `hk.pkl` (prettier, shellcheck, the net-check and with-secrets hermetic tests, file-size).
+`hk check --all` is the gate; its steps live in `hk.pkl` (prettier, shellcheck,
+the net-check and with-secrets hermetic tests, file-size). `just dotfiles-audit`
+and `just shadowing-audit` are the machine-state drift checks; `just darwin-build
+home` proves the flake evaluates and builds without switching.
 
 ## Agent skills
 

@@ -9,9 +9,26 @@ $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/
 $ curl -fsSL https://raw.githubusercontent.com/BarryThePenguin/dotfiles/main/bin/bootstrap | bash
 ```
 
-`bin/bootstrap` installs mise, clones this repo to `~/src/btp/dotfiles`, then runs `mise bootstrap --yes`. Pass a profile (`home`, `work` or `devcontainer`) with `bash -s work`; it is saved to `~/.config/mise/miserc.local.toml`, and the default is `home`. To preview, run `mise bootstrap --dry-run` from the clone.
+`bin/bootstrap [home|work|devcontainer]` installs Determinate Nix if needed,
+clones this repo to `~/src/btp/dotfiles`, clones the mutable checkouts with
+`scripts/bootstrap-repos`, then applies the configuration: `scripts/darwin-switch
+<profile>` on macOS (nix-darwin + home-manager) or the Linux
+`homeConfigurations.devcontainer` inside the devcontainer. The default profile
+is `home`. To build without switching, run `just darwin-build home`.
 
-[AGENTS.md](AGENTS.md) describes the repo layout and how to run commands with secrets via `scripts/with-secrets`. Operational commands are `just` recipes (`just --list`), with their bash logic in `scripts/`.
+The machine's tools, macOS defaults, declarative Homebrew brews/casks/Mac App
+Store apps, launchd agents, dotfile links and shell environment are declared in
+`flake.nix` and `nix/`. mise remains only for the shrinking hold-back list
+(tools missing from nixpkgs, behind upstream, tracking `latest`, or the
+internal `@btp` npm packages); every tool Nix owns was removed from mise.
+`docs/adr/0001-adopt-nix-darwin.md` records the decisions, measured package
+availability and hold-backs.
+
+[AGENTS.md](AGENTS.md) describes the repo layout, the machine-state commands
+(`just darwin-switch`, `just darwin-build`, `just dotfiles-audit`,
+`just shadowing-audit`, `just bootstrap-repos`) and how to run commands with
+secrets via `scripts/with-secrets`. Operational commands are `just` recipes
+(`just --list`), with their bash logic in `scripts/`.
 
 ## Includes
 

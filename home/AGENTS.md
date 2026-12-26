@@ -64,6 +64,16 @@ Accepted losses from the previous secret broker: its audit log, generic lease
 listing, secret scan command and MCP `request_secret` tool. No replacement is
 provided; use 1Password directly for those needs.
 
+## Machine state
+
+Packages, macOS defaults, Homebrew casks/apps, launchd agents and dotfile links
+are declared in the Nix flake at `~/src/btp/dotfiles` (`flake.nix`,
+`nix/`). Apply a profile with `just darwin-switch home` (or `work`); mise keeps
+only the shrinking hold-back list, commented in `.config/mise/*.toml`. After
+moving a dotfile or a tool, run `just dotfiles-audit` and
+`just shadowing-audit`; the reasons and measured availability live in
+`~/src/btp/dotfiles/docs/adr/0001-adopt-nix-darwin.md`.
+
 ## References
 
 - [Where artifacts live and how they age](~/.config/agents/artifact-families.md)

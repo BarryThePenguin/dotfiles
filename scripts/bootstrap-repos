@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Clone the mutable git checkouts the machine configuration and launchd agents
+# use. Nix cannot own these working trees; run this from bin/bootstrap or via
+# `just bootstrap-repos`. Existing checkouts are left untouched.
+set -euo pipefail
+
+repos=(
+  "$HOME/.config/zsh/.zprezto|https://github.com/sorin-ionescu/prezto.git|master"
+  "$HOME/.config/ghostty/themes|https://github.com/dracula/ghostty.git|main"
+  "$HOME/.config/opencode/themes|https://github.com/dracula/opencode.git|main"
+  "$HOME/.config/base16-shell|https://github.com/chriskempson/base16-shell.git|master"
+  "$HOME/.zprezto-contrib/zsh-notify|https://github.com/marzocchi/zsh-notify.git|master"
+  "$HOME/src/btp/advent-of-code|https://github.com/BarryThePenguin/advent-of-code.git|main"
+  "$HOME/src/btp/gillyreads.com|https://github.com/BarryThePenguin/gillyreads.com.git|main"
+  "$HOME/src/btp/home|ssh://git@git.jonno.dev/btp/home.git|main"
+  "$HOME/src/btp/simple-desktop-images|https://github.com/BarryThePenguin/simple-desktop-images.git|main"
+  "$HOME/src/hono/hono|https://github.com/BarryThePenguin/hono.git|main"
+  "$HOME/src/hono/middleware|https://github.com/BarryThePenguin/middleware.git|main"
+  "$HOME/src/hono/vite-plugins|https://github.com/BarryThePenguin/vite-plugins.git|main"
+  # Required by the Nix dotfile links and launchd agents.
+  "$HOME/src/btp/life|ssh://git@git.jonno.dev/BarryThePenguin/life.git|main"
+  "$HOME/src/btp/skills|ssh://git@git.jonno.dev/btp/skills.git|main"
+  "$HOME/src/btp/agent-tools|ssh://git@git.jonno.dev/btp/agent-tools.git|main"
+  "$HOME/src/btp/issue-tools|ssh://git@git.jonno.dev/btp/issue-tools.git|main"
+)
+
+for entry in "${repos[@]}"; do
+  IFS='|' read -r target url ref <<<"$entry"
+  if [ -d "$target/.git" ]; then
+    continue
+  fi
+  printf 'cloning %s (%s)\n' "$target" "$ref"
+  mkdir -p "$(dirname "$target")"
+  git clone --branch "$ref" -- "$url" "$target"
+done
+
+prezto="$HOME/.config/zsh/.zprezto"
+if [ -d "$prezto/.git" ]; then
+  git -C "$prezto" submodule update --init --recursive
+fi

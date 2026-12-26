@@ -1,5 +1,13 @@
 username="btp"
 
+# Home Manager session variables (PATH, EDITOR, OTEL_* exports).
+for hm_vars in "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh" "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"; do
+  if [[ -r "$hm_vars" ]]; then
+    source "$hm_vars"
+    break
+  fi
+done
+
 # utf-8 & screen
 export LC_ALL="en_US.UTF-8"
 

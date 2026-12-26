@@ -1,67 +1,13 @@
+# Home profile: only mise hold-backs. Machine state lives in nix/home.nix and
+# nix/darwin.nix.
+
 [settings]
 trusted_config_paths = ["~/src/btp"]
 
-[env]
-HOLODECK_SSL_CERT_PATH = "/Users/jonno/holodeck-localhost.pem"
-HOLODECK_SSL_KEY_PATH = "/Users/jonno/holodeck-localhost-key.pem"
-
-[bootstrap]
-dotfile_groups = ["home"]
-
-# Home hub: Todoist/Forgejo from the dotfiles cache, Cloudflare from the life
-# cache. with-secrets falls back to those caches while offline or 1Password is locked.
-[bootstrap.macos.launchd.agents.hub]
-program = "~/src/btp/dotfiles/scripts/with-secrets"
-args = ["--profile", "life", "TODOIST_API_TOKEN", "FORGEJO_TOKEN", "CLOUDFLARE_HUB_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "--", "/Users/jonno/.local/share/mise/shims/hub", "serve"]
-run_at_load = true
-keep_alive = true
-environment = { HUB_HOME = "/Users/jonno/src/btp/life", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
-working_directory = "~/src/btp/life"
-stdout_path = "~/Library/Logs/hub.log"
-stderr_path = "~/Library/Logs/hub.err.log"
-
-# life-sync watches the life checkout with watchexec and runs its sync script
-# debounced; the interval agent runs the same script every 600 seconds.
-[bootstrap.macos.launchd.agents.life-sync-watch]
-program = "/Users/jonno/.local/share/mise/shims/watchexec"
-args = ["--debounce", "2s", "--ignore", ".git", "--ignore", "data", "--", "/Users/jonno/src/btp/life/scripts/sync"]
-run_at_load = true
-keep_alive_on_failure = true
-throttle_interval = 60
-nice = 10
-environment = { DOTFILES = "/Users/jonno/src/btp/dotfiles", PATH = "/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
-working_directory = "~/src/btp/life"
-stdout_path = "~/Library/Logs/life-sync.log"
-stderr_path = "~/Library/Logs/life-sync.err.log"
-
-[bootstrap.macos.launchd.agents.life-sync]
-program = "~/src/btp/life/scripts/sync"
-args = []
-start_interval = 600
-nice = 10
-environment = { DOTFILES = "/Users/jonno/src/btp/dotfiles", PATH = "/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
-working_directory = "~/src/btp/life"
-stdout_path = "~/Library/Logs/life-sync.log"
-stderr_path = "~/Library/Logs/life-sync.err.log"
-
-[bootstrap.packages]
-"brew-cask:headlamp" = "latest"
-"brew-cask:moonlight" = "latest"
-"brew-cask:notion" = "latest"
-"brew-cask:opencode-desktop" = "latest"
-"brew-cask:utm" = "latest"
-"brew-cask:zed" = "latest"
-
 [tools]
+# Missing from nixpkgs.
 "github:SigNoz/signoz-mcp-server" = "v1.2.0"
 "npm:@opencode/browse" = { version = "0.5.1", allow_low_downloads = true }
-copilot = "v1.0.129"
-cosign = "3.1.7"
-deno = "2.9.9"
 flux-operator = "0.65.0"
-helm = "4.3.3"
-kind = "0.33.0"
-kubectl = "1.38.0"
-lima = "2.3.1"
+# auto_update = latest; Nix pins a snapshot instead of tracking latest.
 opencode = { version = "latest", auto_update = true, minimum_release_age = "0s" }
-slsa-verifier = "2.7.1"

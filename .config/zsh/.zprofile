@@ -48,7 +48,12 @@ typeset -gU cdpath fpath mailpath path
 # )
 
 # Set the list of directories that Zsh searches for programs.
+# Nix profile directories come first by design: Nix owns the bulk tool set,
+# while Homebrew and mise only hold casks and the shrinking hold-back list.
 path=(
+  /etc/profiles/per-user/$USER/bin(N)
+  /run/current-system/sw/bin(N)
+  $HOME/.nix-profile/bin(N)
   $HOME/{,s}bin(N)
   /opt/{homebrew,local}/{,s}bin(N)
   /usr/local/{,s}bin(N)

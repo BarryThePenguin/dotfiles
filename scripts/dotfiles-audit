@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Diff the Nix dotfiles manifest against git ls-files. Nix cannot read git in
+# pure evaluation, so nix/dotfiles-manifest.nix enumerates the managed files by
+# hand; this audit fails when a tracked file in a managed directory is missing
+# from the manifest (it would go silently unlinked) or when a declared source is
+# not tracked.
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+skills_repo="${SKILLS_REPO:-$HOME/src/btp/skills}"
+manifest="$(nix eval --json --file "$repo/nix/dotfiles-manifest.nix" 2>/dev/null)"
+
+declared="$(
+  jq -r '
+    (
+      ([.symlinkEach[][]?] // [])
+      + (.repoLinks | keys)
+      + (.repoDirs | keys)
+      + (.templates | keys)
+      + (.merges.json | keys)
+      + (.merges.yaml | keys)
+      + (.merges.toml | keys)
+      + ([.profileLinks[] | keys[]])
+      + ([.profileMerges[].json | keys[]])
+      + ([.profileMerges[].yaml | keys[]])
+      + ([.profileMerges[].toml | keys[]])
+    ) | unique[]
+  ' <<<"$manifest"
+)"
+managed_dirs="$(jq -r '.managedDirs[]' <<<"$manifest")"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+declared_file="$tmp/declared"
+printf '%s\n' "$declared" | sed '/^$/d' | sort -u >"$declared_file"
+
+fail=0
+
+while IFS= read -r file; do
+  [ -n "$file" ] || continue
+  if ! git -C "$repo" ls-files --error-unmatch -- "$file" >/dev/null 2>&1; then
+    printf 'dotfiles-audit: declared source is not tracked: %s\n' "$file" >&2
+    fail=1
+  fi
+done <"$declared_file"
+
+while IFS= read -r dir; do
+  [ -n "$dir" ] || continue
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    if ! grep -qxF -- "$file" "$declared_file"; then
+      printf 'dotfiles-audit: tracked file in managed dir is not in nix/dotfiles-manifest.nix: %s\n' "$file" >&2
+      fail=1
+    fi
+  done < <(git -C "$repo" ls-files -- "$dir")
+done <<<"$managed_dirs"
+
+if [ -e "$skills_repo/.git" ]; then
+  expected="$tmp/expected-skills"
+  actual="$tmp/actual-skills"
+  jq -r '.skills[]' <<<"$manifest" | sort -u >"$expected"
+  git -C "$skills_repo" ls-files -- skills | sed 's#^skills/##' | sort -u >"$actual"
+  if ! diff -u "$expected" "$actual" >/dev/null 2>&1; then
+    printf 'dotfiles-audit: skills manifest does not match %s git ls-files skills:\n' "$skills_repo" >&2
+    diff -u "$expected" "$actual" >&2 || true
+    fail=1
+  fi
+else
+  printf 'dotfiles-audit: skills checkout not found at %s; skipped external skills check\n' "$skills_repo" >&2
+fi
+
+if [ "$fail" -ne 0 ]; then
+  printf 'dotfiles audit: FAIL\n'
+else
+  printf 'dotfiles audit: PASS (%s declared files, %s managed dirs)\n' \
+    "$(wc -l <"$declared_file" | tr -d ' ')" "$(printf '%s\n' "$managed_dirs" | wc -l | tr -d ' ')"
+fi
+exit "$fail"
