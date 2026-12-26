@@ -30,6 +30,40 @@ Declare a new link under `[dotfiles]`, then `mise run dotfiles:install`. Preview
 - `git add` a new file in a `symlink-each` directory before installing; only tracked files link.
 - GitHub CLI merges shared aliases into `gh/config.yml` and tracks `gh/hosts.yml` separately.
 
+## Secrets
+
+1Password is the single source of truth. `op` resolves live values and the age
+key stays in the login keychain (`SOPS_AGE_KEY_CMD` in `.zshenv`; the keychain
+service name is a historical convention). `scripts/op-map` lists each secret
+name and its 1Password item/field reference.
+
+- `scripts/with-secrets [--profile dotfiles|life|work] [--cache FILE]... [--live|--cached] [--as-file [VAR=]NAME]... SECRET... -- CMD`
+  runs a command with only the named secrets in its environment. It reads
+  live with `op read` and falls back to the committed cache when 1Password is
+  locked or offline; `--as-file` materialises a private `600` temp file under
+  `$TMPDIR` and cleans it up on exit. Any secret that resolves from neither
+  source fails loudly and the command never runs.
+- `scripts/refresh-secrets` materialises the caches from 1Password via `op`
+  and prints only names: `secrets/dotfiles.env.sops` (`--profile dotfiles`),
+  the sibling life checkout's `secrets/life.env.sops` (`--profile life`), and
+  `~/.wakatime.cfg` from `secrets/wakatime.cfg.sops`. Set `LIFE_REPO` to
+  override the sibling life checkout. A cache is written atomically only when
+  every one of its secrets resolves; otherwise it is left unchanged and the
+  command exits non-zero. `secrets/wakatime.cfg.sops` is a whole-file SOPS
+  cache whose API key source is `op://Private/wakapi.jonno.dev API Key/credential`.
+- Caches are committed ciphertext (`.sops.yaml` sets the age recipient); never
+  commit plaintext or gitignore the caches.
+- Known refresh gap: 1Password has no item for `CLOUDFLARE_HUB_TOKEN` yet (its
+  life cache value was seeded from the previous age cache). Create
+  `Cloudflare Hub Token` (field `token`) in the Homelab vault so
+  `refresh-secrets` can refresh the life cache; until then it leaves the life
+  cache unchanged and exits non-zero naming the missing secret.
+- `scripts/with-secrets.test.sh` is the hermetic black-box test run by
+  `hk check --all` (`with_secrets_test`); `hk.pkl`'s shellcheck step lists the
+  extensionless scripts explicitly.
+- Accepted losses from the previous secret broker: its audit log, generic
+  lease listing, secret scan command and MCP `request_secret` tool.
+
 ## Verify
 
 `hk check --all` is the gate; its steps live in `hk.pkl`.

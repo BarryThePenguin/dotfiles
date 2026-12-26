@@ -2,8 +2,9 @@
 #
 # Everything local (agent-tools CLIs and MCP servers) sends to localhost:4317/4318;
 # this forwards it to the homelab collector behind Cloudflare Access. The Access
-# credentials exist only in this process: the launchd agent runs it under
-# `fnox exec --only 'OTEL_CF_*'`, so no tool or other OTel app ever holds them.
+# credentials exist only in this process: the launchd agent runs it via
+# with-secrets with OTEL_CF_ACCESS_CLIENT_ID and OTEL_CF_ACCESS_CLIENT_SECRET,
+# so no tool or other OTel app ever holds them.
 # Collector and its access rules: homelab/docs/otel-collector.md.
 
 extensions:

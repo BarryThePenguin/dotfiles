@@ -8,9 +8,11 @@ HOLODECK_SSL_KEY_PATH = "/Users/jonno/holodeck-localhost-key.pem"
 [bootstrap]
 dotfile_groups = ["home"]
 
+# Home hub: Todoist/Forgejo from the dotfiles cache, Cloudflare from the life
+# cache. with-secrets falls back to those caches while offline or 1Password is locked.
 [bootstrap.macos.launchd.agents.hub]
-program = "~/.local/share/mise/shims/fnox"
-args = ["exec", "--", "hub", "serve"]
+program = "~/src/btp/dotfiles/scripts/with-secrets"
+args = ["--profile", "life", "TODOIST_API_TOKEN", "FORGEJO_TOKEN", "CLOUDFLARE_HUB_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "--", "/Users/jonno/.local/share/mise/shims/hub", "serve"]
 run_at_load = true
 keep_alive = true
 environment = { HUB_HOME = "/Users/jonno/src/btp/life", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }

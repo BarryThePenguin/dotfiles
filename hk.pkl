@@ -10,7 +10,9 @@ local linters = new Mapping<String, Step> {
         glob = List(
             ".config/mise/tasks/net/*",
             "bin/bootstrap",
-            "scripts/*.sh"
+            "scripts/*.sh",
+            "scripts/with-secrets",
+            "scripts/refresh-secrets"
         )
         check = "shellcheck {{files}}"
     }
@@ -19,6 +21,17 @@ local linters = new Mapping<String, Step> {
     ["net_check_test"] = new Step {
         glob = List(".config/mise/tasks/net/check", "scripts/net-check.test.sh")
         check = "scripts/net-check.test.sh"
+    }
+    // with-secrets resolves live/cached secrets. Its hermetic stub test guards
+    // filtering, fallback, temp-file cleanup, profile separation and loud failure.
+    ["with_secrets_test"] = new Step {
+        glob = List(
+            "scripts/with-secrets",
+            "scripts/with-secrets.test.sh",
+            "scripts/refresh-secrets",
+            "scripts/op-map"
+        )
+        check = "scripts/with-secrets.test.sh"
     }
 }
 

@@ -38,7 +38,6 @@ atuin = { version = "18.29.0", os = ["macos"] }
 aube = { version = "v2.12.1", workflow = ["release-plz.yml@refs/heads/main", "release.yml@refs/heads/main"], os = ["macos"] }
 cloudflared = { version = "2026.12.2", os = ["macos"] }
 flux2 = { version = "2.10.2", os = ["macos"] }
-fnox = { version = "v1.54.0", workflow = "release.yml", os = ["macos"] }
 gh = { version = "2.108.0", os = ["macos"] }
 go = { version = "1.27.5", os = ["macos"] }
 golangci-lint = { version = "2.16.0", os = ["macos"] }
@@ -70,9 +69,9 @@ self_update.auto = true
 dotfiles.root = "~/src/btp/dotfiles"
 lockfile_mode = "generate"
 lockfile_platforms = ["macos-arm64", "linux-x64"]
-# fnox keeps these out of the shell environment, so ask for them when needed.
-github.credential_command = "fnox get GITHUB_TOKEN"
-forgejo.credential_command = "fnox get FORGEJO_TOKEN"
+# Secrets stay out of the shell environment; read them on demand.
+github.credential_command = "op read 'op://Jonno/GitHub Readonly Personal Access Token/token'"
+forgejo.credential_command = "op read 'op://Jonno/Forgejo Personal Access Token/token'"
 
 [bootstrap.settings.macos.keyboard]
 key_repeat = 2
@@ -101,26 +100,17 @@ show_pathbar = true
 [bootstrap.hooks.post-repos]
 run = "git -C ~/.config/zsh/.zprezto submodule update --init --recursive"
 
+# with-secrets reads the Access credentials live from 1Password or from the
+# committed dotfiles cache, then execs otelcol-contrib with only those two.
 [bootstrap.macos.launchd.agents.otelcol]
-program = "~/.local/share/mise/shims/fnox"
-args = ["exec", "--only", "OTEL_CF_*", "--", "/Users/jonno/.local/share/mise/shims/otelcol-contrib", "--config", "/Users/jonno/.config/otelcol/config.yaml"]
+program = "~/src/btp/dotfiles/scripts/with-secrets"
+args = ["OTEL_CF_ACCESS_CLIENT_ID", "OTEL_CF_ACCESS_CLIENT_SECRET", "--", "/Users/jonno/.local/share/mise/shims/otelcol-contrib", "--config", "/Users/jonno/.config/otelcol/config.yaml"]
 run_at_load = true
 keep_alive = true
 environment = { OTEL_SDK_DISABLED = "true", PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }
-# fnox finds ~/fnox.local.toml (the age cache) from here; launchd defaults to /.
 working_directory = "~"
 stdout_path = "~/Library/Logs/otelcol.log"
 stderr_path = "~/Library/Logs/otelcol.err.log"
-
-# fnox's audit log is append-only and never rotated by fnox itself. Keep a
-# week's reads in the live file and 90 days of compressed archives.
-[bootstrap.macos.launchd.agents.fnox-audit-rotate]
-program = "~/src/btp/dotfiles/scripts/fnox-audit-rotate.sh"
-start_interval = 604800
-nice = 10
-environment = { PATH = "/Users/jonno/.local/share/mise/shims:/usr/bin:/bin" }
-stdout_path = "~/Library/Logs/fnox-audit-rotate.log"
-stderr_path = "~/Library/Logs/fnox-audit-rotate.err.log"
 
 [bootstrap.services.mise-history]
 builtin = "history-watch"
@@ -184,7 +174,6 @@ login_shell = "/bin/zsh"
 "~/.config/1Password" = { mode = "symlink-each", manifest = "git" }
 "~/.config/agents" = { source = "~/src/btp/dotfiles/home/agents", mode = "symlink" }
 "~/.config/atuin/config.toml" = { mode = "symlink" }
-"~/.config/fnox" = { source = "~/src/btp/dotfiles/.config/fnox", mode = "symlink-each", manifest = "git" }
 "~/.config/gh/config.yml/shared" = { source = "~/src/btp/dotfiles/.config/gh/config.yml", merge = true }
 "~/.config/gh/hosts.yml" = { mode = "track" }
 "~/.config/ghostty/config" = { mode = "symlink" }
@@ -204,7 +193,6 @@ login_shell = "/bin/zsh"
 "~/.config/workmux/config.yaml" = { mode = "symlink" }
 "~/.config/zellij" = { mode = "symlink-each", manifest = "git" }
 "~/.config/zsh" = { mode = "symlink-each", manifest = "git" }
-"~/fnox.toml" = { mode = "track", variants = [{ profile = "work" }, { default = true }] }
 "~/.npmrc" = { mode = "track", variants = [{ profile = "work" }, { default = true }] }
 "~/.pi/agent/agents" = { source = "~/src/btp/agent-tools/subagent-pi/agents", mode = "symlink" }
 "~/.pi/agent/extensions/issue-tools-pi" = { source = "~/src/btp/issue-tools/issue-tools-pi", mode = "symlink" }

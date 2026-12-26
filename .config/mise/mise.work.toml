@@ -32,9 +32,10 @@ environment = { OTEL_SDK_DISABLED = "true", PATH = "/Users/jonno/.local/share/mi
 stdout_path = "~/Library/Logs/aspire-dashboard.log"
 stderr_path = "~/Library/Logs/aspire-dashboard.err.log"
 
+# Work hub: GitLab token from the work cache, or live from 1Password.
 [bootstrap.macos.launchd.agents.hub]
-program = "~/.local/share/mise/shims/fnox"
-args = ["exec", "--", "hub", "serve"]
+program = "~/src/btp/dotfiles/scripts/with-secrets"
+args = ["--profile", "work", "GITLAB_TOKEN", "--", "/Users/jonno/.local/share/mise/shims/hub", "serve"]
 run_at_load = true
 keep_alive = true
 environment = { PATH = "/Users/jonno/.local/share/mise/shims:/Users/jonno/.local/bin:/opt/homebrew/bin:/usr/bin:/bin" }

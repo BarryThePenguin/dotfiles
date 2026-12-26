@@ -1,2 +1,3 @@
 [gitlab]
-token_command = ["fnox", "get", "GITLAB_API_TOKEN"]
+# Work profile: the item lives in 1Password; verify this reference on the work machine.
+token_command = ["op", "read", "op://Jonno/Showpad Gitlab/token"]

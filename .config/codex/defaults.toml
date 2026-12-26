@@ -14,8 +14,8 @@ callback_port = 19876
 callback_url = "http://127.0.0.1:19876/callback"
 
 [mcp_servers.doist]
-command = "/Users/jonno/.local/share/mise/shims/fnox"
-args = ["exec", "--only", "TODOIST_API_TOKEN", "--", "doist-mcp"]
+command = "/Users/jonno/src/btp/dotfiles/scripts/with-secrets"
+args = ["TODOIST_API_TOKEN", "--", "doist-mcp"]
 
 [mcp_servers.nogon]
 url = "https://search.jonno.dev/mcp"

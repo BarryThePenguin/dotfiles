@@ -1,12 +1,8 @@
 {
 	"mcpServers": {
 		"doist": {
-			"command": "/Users/jonno/.local/share/mise/shims/fnox",
-			"args": ["exec", "--only", "TODOIST_API_TOKEN", "--", "doist-mcp"]
-		},
-		"fnox": {
-			"command": "/Users/jonno/.local/share/mise/shims/fnox",
-			"args": ["mcp"]
+			"command": "/Users/jonno/src/btp/dotfiles/scripts/with-secrets",
+			"args": ["TODOIST_API_TOKEN", "--", "doist-mcp"]
 		},
 		"nogon": {
 			"type": "http",

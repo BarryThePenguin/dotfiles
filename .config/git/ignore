@@ -1,7 +1,5 @@
 .DS_Store
 .scratch
-.fnox.local.toml
-fnox.local.toml
 mise.local.toml
 **/.claude/settings.local.json
 **/.claude/worktrees

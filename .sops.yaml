@@ -1,0 +1,6 @@
+# Committed SOPS/age secret caches for the dotfiles consumer. The age key stays
+# in the login keychain (SOPS_AGE_KEY_CMD in .zshenv); only the public
+# recipient is here. Refresh with scripts/refresh-secrets.
+creation_rules:
+  - path_regex: ^secrets/.*\.sops$
+    age: age1mwrj95qnl4vcpmcafenkp6zpunkrmcsefpfhgfpaf92qhkzeafaqlxgaz0

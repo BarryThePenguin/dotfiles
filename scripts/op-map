@@ -1,0 +1,18 @@
+# Secret name <TAB> 1Password reference. Read by with-secrets for live op reads
+# and by refresh-secrets to build the committed SOPS/age caches. Names, items
+# and fields only: values live in 1Password and in the encrypted caches.
+GITHUB_TOKEN	op://Jonno/GitHub Readonly Personal Access Token/token
+TODOIST_API_TOKEN	op://Jonno/Todoist API token/password
+NOGON__APP__ACCESS_TOKEN	op://Jonno/Nogon App Access Token/password
+FORGEJO_NPM_TOKEN	op://Jonno/Forgejo btp npm registry dev/token
+FORGEJO_TOKEN	op://Jonno/Forgejo Personal Access Token/token
+OPENCODE_API_KEY	op://Jonno/OpenCode Go API Key/token
+OTEL_CF_ACCESS_CLIENT_ID	op://Jonno/OpenTelemetry Ingest/username
+OTEL_CF_ACCESS_CLIENT_SECRET	op://Jonno/OpenTelemetry Ingest/credential
+# No 1Password item exists yet: create "Cloudflare Hub Token" (field token) in
+# the Homelab vault so refresh-secrets can refresh the life cache again.
+CLOUDFLARE_ACCOUNT_ID	op://Homelab/Cloudflare Account ID/password
+CLOUDFLARE_HUB_TOKEN	op://Homelab/Cloudflare Hub Token/token
+# Work-profile secrets: the work repo owns their cache; live reads resolve here.
+GITLAB_TOKEN	op://Jonno/Showpad Gitlab/npm_read_token
+GITLAB_API_TOKEN	op://Jonno/Showpad Gitlab/token
