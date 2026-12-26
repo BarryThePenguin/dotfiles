@@ -287,9 +287,9 @@ specifiers = ["1.0.0"]
 
 [[tools."npm:@btp/hub"]]
 version = "1.1.2"
-aube = { path = "locks/npm-btp-hub/1.1.1", digest = "sha256:b946106cac68f789b9c3e23c055d230ad5edfa4714c823592c00c5c9e187e876" }
+aube = { path = "locks/npm-btp-hub/1.1.2", digest = "sha256:76d81e8f5e265920933635b9178d64fcd45a490ec89f724b1ddaa4eb7579a615" }
 backend = "npm:@btp/hub"
-specifiers = ["1.1.1"]
+specifiers = ["1.1.2"]
 
 [[tools."npm:@btp/issue-tools-claude"]]
 version = "1.2.2"
@@ -335,27 +335,27 @@ specifiers = ["1.0.0"]
 
 [[tools."npm:@btp/review-claude"]]
 version = "1.3.0"
-aube = { path = "locks/npm-btp-review-claude/1.2.0", digest = "sha256:821a813a669cff39d53ea5326c21ff879e16a223132626a5d68784a21ee3b95b" }
+aube = { path = "locks/npm-btp-review-claude/1.3.0", digest = "sha256:6700335abd262953c0e78c547233261ada33bfb786da2edf673800c01478f34b" }
 backend = "npm:@btp/review-claude"
-specifiers = ["1.2.0"]
+specifiers = ["1.3.0"]
 
 [[tools."npm:@btp/review-codex"]]
 version = "1.3.0"
-aube = { path = "locks/npm-btp-review-codex/1.2.0", digest = "sha256:af50baaca9f77159d264f81f1d5a9114060714c48f545362924857e67d3e8e8c" }
+aube = { path = "locks/npm-btp-review-codex/1.3.0", digest = "sha256:9641a23aa1e7f1e535e6fb0b8d1913f3596612158b8016c5bc4071854f7c4288" }
 backend = "npm:@btp/review-codex"
-specifiers = ["1.2.0"]
+specifiers = ["1.3.0"]
 
 [[tools."npm:@btp/review-mcp"]]
 version = "1.3.0"
-aube = { path = "locks/npm-btp-review-mcp/1.2.0", digest = "sha256:e030230874be804c1b9d80ba10c622f52b3e6e3767eb72b9a43ad9d27c7a4dd5" }
+aube = { path = "locks/npm-btp-review-mcp/1.3.0", digest = "sha256:f33b60e7c0784447928c3a988f1130a5187f30b7a933ebfe1ac4f74902ac6a46" }
 backend = "npm:@btp/review-mcp"
-specifiers = ["1.2.0"]
+specifiers = ["1.3.0"]
 
 [[tools."npm:@btp/review-opencode"]]
 version = "1.3.0"
-aube = { path = "locks/npm-btp-review-opencode/1.2.0", digest = "sha256:96c83121c829d7e989c940beb4d03b793409fa7de6f93293bdbe22bb97500503" }
+aube = { path = "locks/npm-btp-review-opencode/1.3.0", digest = "sha256:dd273d0de5a8657458e6e58a2f5ade7c08c1beee6c6f30b4e5bc6946866168c4" }
 backend = "npm:@btp/review-opencode"
-specifiers = ["1.2.0"]
+specifiers = ["1.3.0"]
 
 [[tools."npm:@btp/skills-cli"]]
 version = "1.2.2"
@@ -386,6 +386,9 @@ version = "6.1.0"
 aube = { path = "locks/npm-typescript-language-server/6.1.0", digest = "sha256:f86c7cfd9fe629ca833f239e754750b6d0cf1dd9524941638366bcaca28b85fe" }
 backend = "npm:typescript-language-server"
 specifiers = ["6.1.0"]
+
+[tools."npm:typescript-language-server".provenance]
+repository = "github.com/typescript-language-server/typescript-language-server"
 
 [[tools.pi]]
 version = "v1.10.0"
