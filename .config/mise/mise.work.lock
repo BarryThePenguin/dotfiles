@@ -184,10 +184,10 @@ checksum = "sha256:e95b9285a97f3d79a4ae1122264a43f72522740944de2dc8ff1b923764189
 url = "https://teamwork-graph.atlassian.com/cli/twg-darwin-arm64-v1.4.6"
 
 [[tools.viteplus]]
-version = "1.11.1"
-aube = { path = "locks/mise.work/viteplus/1.11.1", digest = "sha256:37aa7659a0bfa099b29f7c81ae4ad5c7d4b0de92fe5e805e57b676efa8c613c1" }
+version = "1.12.0"
+aube = { path = "locks/mise.work/viteplus/1.12.0", digest = "sha256:4095cafff761cdd7daacbcf9d0399776bba5de51a24958de909e877487dfda14" }
 backend = "npm:vite-plus"
-specifiers = ["1.11.1"]
+specifiers = ["1.12.0"]
 
 [tools.viteplus.provenance]
 repository = "github.com/voidzero-dev/vite-plus"
