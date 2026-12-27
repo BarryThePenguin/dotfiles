@@ -39,13 +39,11 @@ zstyle ':prezto:load' pmodule \
 	'brew' \
 	'utility' \
 	'completion' \
-	'mise' \
 	'atuin' \
 	'kubectl' \
 	'starship' \
 	'hk' \
 	'gh' \
-	'aube' \
 	'npm' \
 	'flux' \
 	'op' \

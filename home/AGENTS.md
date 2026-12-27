@@ -68,11 +68,11 @@ provided; use 1Password directly for those needs.
 
 Packages, macOS defaults, Homebrew casks/apps, launchd agents and dotfile links
 are declared in the Nix flake at `~/src/btp/dotfiles` (`flake.nix`,
-`nix/`). Apply a profile with `just darwin-switch home` (or `work`); mise keeps
-only the shrinking hold-back list, commented in `.config/mise/*.toml`. After
-moving a dotfile or a tool, run `just dotfiles-audit` and
-`just shadowing-audit`; the reasons and measured availability live in
-`~/src/btp/dotfiles/docs/adr/0001-adopt-nix-darwin.md`.
+`nix/`). Machine-only gaps also use the global npm manifest (`package.json`)
+and the .NET tool manifest (`.config/dotnet-tools.json`). Apply a profile with
+`just darwin-switch home` (or `work`); after moving a dotfile or tool, run
+`just dotfiles-audit` and `just verify-machine`. Decisions live in
+`~/src/btp/dotfiles/docs/adr/`.
 
 ## References
 

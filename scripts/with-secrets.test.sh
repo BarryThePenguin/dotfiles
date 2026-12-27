@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # single-quoted snippets run inside sh -c on purpose
 # Black-box tests for scripts/with-secrets. Hermetic: stubbed op and sops on a
 # private PATH, fixture caches and an op map under a temp tree. No 1Password,
-# no real caches, no network, no mise.
+# no real caches, no network.
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

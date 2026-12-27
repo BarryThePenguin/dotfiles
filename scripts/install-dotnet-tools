@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Install the pinned .NET tools from .config/dotnet-tools.json into the
+# deterministic tool directory the launchd aspire payload uses.
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+tools_dir="${DOTNET_TOOLS_DIR:-$HOME/.local/share/dotnet-tools}"
+manifest="$repo/.config/dotnet-tools.json"
+dotnet_bin="${DOTNET_BIN:-dotnet}"
+
+if [ ! -f "$manifest" ]; then
+  printf 'install-dotnet-tools: missing %s\n' "$manifest" >&2
+  exit 1
+fi
+if ! command -v "$dotnet_bin" >/dev/null 2>&1; then
+  printf 'install-dotnet-tools: dotnet not found (the work profile installs dotnet-sdk_11 via Nix)\n' >&2
+  exit 1
+fi
+
+parent="$(dirname "$tools_dir")"
+mkdir -p "$parent"
+stage="$(mktemp -d "$parent/.dotnet-tools.XXXXXX")"
+trap 'rm -rf "$stage"' EXIT
+
+while IFS=$'\t' read -r tool version; do
+  "$dotnet_bin" tool install --tool-path "$stage" --version "$version" "$tool"
+done < <(jq -r '.tools | to_entries[] | "\(.key)\t\(.value.version)"' "$manifest")
+
+rm -rf "$tools_dir"
+mv "$stage" "$tools_dir"
+trap - EXIT
+chmod -R u+rwX,go+rX,go-w "$tools_dir"
+printf 'install-dotnet-tools: installed %s tools into %s\n' \
+  "$(jq -r '.tools | length' "$manifest")" "$tools_dir"

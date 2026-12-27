@@ -10,7 +10,7 @@ config.
 ## Layout
 
 ```
-.config/          XDG config, mirrors ~/.config (mise hold-backs, git, zsh, hk, ssh, …)
+.config/          XDG config, mirrors ~/.config (git, zsh, hk, ssh, …)
 .zprezto-contrib/ custom prezto modules
 home/             `home` profile files: ~/AGENTS.md and ~/.config/agents
 work/             `work` profile files: ~/CLAUDE.md
@@ -32,37 +32,54 @@ docs/adr/         machine-state decision records
 - `nix/packages.nix` owns the tools Nix qualifies for; `nix/homebrew.nix` owns
   brews/casks/MAS apps/taps; `nix/darwin.nix` owns defaults, launchd and the
   Determinate settings; `nix/home.nix` owns the shell environment and direnv.
-- **One owner per tool.** Moving a tool to Nix means deleting it from
-  `.config/mise/*.toml` in the same change; `just shadowing-audit` fails if
-  Nix and mise shims both provide a name. Homebrew and Nix lists must not
-  overlap either.
-- `.config/mise/` now holds only the shrinking hold-back list, each entry
-  commented with why (missing from nixpkgs, materially behind, `auto_update =
-latest`, or the internal `@btp` npm packages awaiting ticket 73's global npm
-  manifest). `otelcol-contrib` and `watchexec` moved to Nix; `hub` and
-  `aspire` are ticket-73 launchd hold-backs.
+- **One owner per tool.** A tool is owned by exactly one of Nix
+  (`nix/packages.nix`, including the `nix/twg.nix` derivation), Homebrew
+  (`nix/homebrew.nix`), the global npm manifest (`package.json` +
+  `package-lock.json`), or the .NET tool manifest (`.config/dotnet-tools.json`).
+  Moving a tool deletes its other declaration in the same change, and the
+  `verify-machine` gate fails on any legacy tool-manager residue.
 - Apply a profile with `just darwin-switch home` (or `work`); preview with
   `just darwin-build home` (`scripts/darwin-switch [home|work] [--build]`).
   Never switch on a machine you are not applying to without reading the ADR.
-  Profiles: home/work are chosen by `darwinConfigurations.<profile>`. During
-  the transition `scripts/darwin-switch` with no argument reads the old
-  `~/.config/mise/miserc.local.toml`.
+  Profiles: home/work are chosen by `darwinConfigurations.<profile>`.
 - Clean-machine setup is `bin/bootstrap [home|work|devcontainer]`: installs
-  Determinate Nix, clones this repo, runs `scripts/bootstrap-repos`, then
-  applies the profile. `scripts/bootstrap-repos` clones the mutable checkouts
-  (Nix cannot own them).
+  Determinate Nix, clones this repo, runs `scripts/bootstrap-repos`, applies the
+  profile, then installs the declared global npm manifest
+  (`scripts/install-npm-tools`) and, on work, the .NET tool manifest
+  (`scripts/install-dotnet-tools`). `scripts/bootstrap-repos` clones the
+  mutable checkouts (Nix cannot own them).
 - Dotfile links use `config.lib.file.mkOutOfStoreSymlink` for live-edit
   semantics. `nix/dotfiles-manifest.nix` explicitly enumerates managed files
   because Nix cannot run `git ls-files` in pure evaluation; after adding or
   removing a tracked file in a managed directory, update it and run
   `just dotfiles-audit` (`scripts/dotfiles-audit`) so the drift check stays
-  clean. The old `symlink-each`/`template`/`merge` modes are preserved;
-  `mode = "track"` entries were mise history only and are not dotfile links.
+  clean. The old `symlink-each`/`template`/`merge` modes are preserved.
 - launchd agents live in `nix/darwin.nix` (`launchd.user.agents`) and run
-  declared binaries plus `scripts/with-secrets` — no mise shims.
+  declared binaries plus `scripts/with-secrets` — no shim directory.
 - `docs/adr/0001-adopt-nix-darwin.md` records the daemon-ownership decision,
-  the Homebrew reconciliation, the measured nixpkgs availability table and the
-  hold-back list.
+  the Homebrew reconciliation and the measured nixpkgs availability table;
+  `docs/adr/0002-machine-tool-ownership.md` records the final tool ownership.
+
+## Tool manifests
+
+- `package.json` + `package-lock.json` pin the global npm CLIs, including the
+  internal `@btp/*` packages. `scripts/install-npm-tools` installs them with the
+  Nix npm into `~/.local/share/npm-global` (bins in
+  `~/.local/share/npm-global/node_modules/.bin`), obtaining
+  `FORGEJO_NPM_TOKEN` through `scripts/with-secrets` and never writing it to a
+  file or output. Renovate updates the manifest through the shared
+  `local>btp/renovate-config` preset.
+- `.config/dotnet-tools.json` pins the .NET tools (`dotnet-ef`, `aspire`);
+  `scripts/install-dotnet-tools` installs them into
+  `~/.local/share/dotnet-tools`. Renovate updates the bare versions, and the
+  work profile exports `DOTNET_ROOT` for the shims.
+- `nix/homebrew.nix` owns brews, casks, Mac App Store apps and taps; new
+  machine-only gaps go there where a formula or cask exists. `nix/twg.nix` is
+  the only self-owned derivation, for the vendor binary with no package
+  channel.
+- `just verify-machine` checks that no legacy tool-manager configuration,
+  binary, shim directory or launchd reference remains, and that the declared
+  Nix, Homebrew and npm state resolves.
 
 ## Operational commands
 
@@ -70,27 +87,9 @@ latest`, or the internal `@btp` npm packages awaiting ticket 73's global npm
 `scripts/`: `just net-check`, `just net-fix`, `just retro-dump-session`,
 `just skills-sync`, `just skills-update`, `just browse-extension`,
 `just browse-pair`, `just refresh-secrets`, `just bootstrap-repos`,
-`just dotfiles-audit`, `just shadowing-audit`, `just darwin-build`,
-`just darwin-switch`. Run `just net-check` first when a tool fails after
-laptop sleep.
-
-## Mise config (hold-backs only)
-
-- `.config/mise/config.toml` is the global config, linked to `~/.config/mise`.
-  It now declares only the hold-back tools (plus their lock files and
-  credential commands); machine packages, defaults, launchd, dotfiles and
-  environment moved to Nix and were removed from mise in the same change.
-- Profiles: `env` in `~/.config/mise/miserc.local.toml` (untracked, per
-  machine; `home` or `work`) loads `.config/mise/mise.<profile>.toml` for the
-  remaining per-profile hold-backs. The tracked `miserc.toml` defaults to
-  `home`; `mise -E <profile>` overrides it for one run. CI no longer relies on
-  this file for the machine gate; the repo devShell provides hk/node/prettier.
-- `.config/mise/locks/` is generated; regenerate it with mise instead of
-  editing. Keep each tool declared once.
-- Hold-backs are listed with comments in the mise files and measured in
-  `docs/adr/0001-adopt-nix-darwin.md`. Re-probe nixpkgs with the plan's
-  `nixprobe` before moving one; delete it from mise and add it to
-  `nix/packages.nix` together.
+`just install-npm-tools`, `just install-dotnet-tools`, `just verify-machine`,
+`just dotfiles-audit`, `just darwin-build`, `just darwin-switch`. Run
+`just net-check` first when a tool fails after laptop sleep.
 
 ## Secrets
 
@@ -129,9 +128,10 @@ name and its 1Password item/field reference.
 ## Verify
 
 `hk check --all` is the gate; its steps live in `hk.pkl` (prettier, shellcheck,
-the net-check and with-secrets hermetic tests, file-size). `just dotfiles-audit`
-and `just shadowing-audit` are the machine-state drift checks; `just darwin-build
-home` proves the flake evaluates and builds without switching.
+the net-check, with-secrets and verify-machine hermetic tests, file-size).
+`just verify-machine` is the machine bootstrap verification command;
+`just dotfiles-audit` is the manifest drift check, and `just darwin-build home`
+proves the flake evaluates and builds without switching.
 
 ## Agent skills
 

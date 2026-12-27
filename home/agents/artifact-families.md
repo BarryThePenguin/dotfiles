@@ -265,7 +265,7 @@ own CI fails hard.
 ## Checks
 
 - **In-repo families** — one check per repository. In homelab it is
-  `mise run cluster:verify-docs`, wired into `mise run cluster:verify`: header
+  the `cluster:verify-docs` check, wired into `cluster:verify`: header
   and filename shape, index reachability, lineage reciprocity, handoff
   containment, and the per-push append-only diff. It reports a body that has
   moved since its last review without failing, and never derives an authoring

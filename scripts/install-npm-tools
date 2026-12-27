@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Install the pinned global npm CLIs from package.json/package-lock.json into a
+# deterministic user prefix so launchd can address the bins directly. The Nix
+# node/npm own the runner; with-secrets supplies the Forgejo npm token for the
+# @btp packages without letting it reach the terminal or a committed file.
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+prefix="${NPM_GLOBAL_PREFIX:-$HOME/.local/share/npm-global}"
+manifest="$repo/package.json"
+lockfile="$repo/package-lock.json"
+npm_bin="${NPM_BIN:-npm}"
+with_secrets="${WITH_SECRETS:-$repo/scripts/with-secrets}"
+
+if [ ! -f "$manifest" ] || [ ! -f "$lockfile" ]; then
+  printf 'install-npm-tools: missing %s or %s\n' "$manifest" "$lockfile" >&2
+  exit 1
+fi
+
+mkdir -p "$prefix"
+cp "$manifest" "$prefix/package.json"
+cp "$lockfile" "$prefix/package-lock.json"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+chmod 700 "$tmp"
+npmrc="$tmp/npmrc"
+cat >"$npmrc" <<'NPMRC'
+registry=https://registry.npmjs.org/
+@btp:registry=https://code.jonno.dev/api/packages/btp/npm/
+//code.jonno.dev/api/packages/btp/npm/:_authToken=${FORGEJO_NPM_TOKEN}
+NPMRC
+chmod 600 "$npmrc"
+
+"$with_secrets" FORGEJO_NPM_TOKEN -- env NPM_CONFIG_USERCONFIG="$npmrc" \
+  "$npm_bin" ci --prefix "$prefix" --omit=dev --no-audit --no-fund
+
+printf 'install-npm-tools: installed %s packages into %s\n' \
+  "$(jq -r '.dependencies | length' "$manifest")" "$prefix"

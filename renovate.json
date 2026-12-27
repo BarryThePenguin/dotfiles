@@ -1,26 +1,19 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["github>BarryThePenguin/renovate-config"],
+	"extends": ["local>btp/renovate-config"],
 	"packageRules": [
 		{
-			"description": "mise auto_update keeps these on \"latest\"; for npm tools Renovate's lockfile update also leaves the aube graph at the old version and mise lock fails",
-			"matchManagers": ["mise"],
-			"matchDepNames": ["opencode", "claude-code"],
-			"enabled": false
-		},
-		{
-			"description": "@btp npm tools are internal packages published to the self-hosted Forgejo registry",
-			"matchManagers": ["mise"],
-			"matchDepNames": ["/^npm:@btp\\//"],
+			"description": "@btp npm packages are published to the self-hosted Forgejo registry, not npmjs.org",
+			"matchManagers": ["npm"],
+			"matchPackageNames": ["@btp/**"],
 			"registryUrls": ["https://code.jonno.dev/api/packages/btp/npm/"],
-			"groupName": "@btp packages",
 			"minimumReleaseAge": null
 		},
 		{
-			"description": "watchexec 2.9.0 shipped without macOS assets, so mise cannot install it",
-			"matchManagers": ["mise"],
-			"matchDepNames": ["watchexec"],
-			"allowedVersions": "!/^2\\.9\\.0$/"
+			"description": "dotnet-tools.json holds bare versions; replace keeps Renovate from pinning them into [brackets]",
+			"matchManagers": ["nuget"],
+			"matchFileNames": ["**/dotnet-tools.json"],
+			"rangeStrategy": "replace"
 		}
 	]
 }

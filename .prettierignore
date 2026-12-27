@@ -1,4 +1,4 @@
-mise/locks/
+package-lock.json
 flake.lock
 result
 result-*

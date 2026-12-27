@@ -1,0 +1,229 @@
+#!/usr/bin/env bash
+# Hermetic fixture tests for scripts/verify-machine. The gate must reject
+# legacy configuration, binaries, shim directories, repo text and launchd
+# references, while allowlisting the historical keychain identity and dated
+# ADR/investigation prose, and it must positively require the declared Nix,
+# Homebrew, npm manifest and .NET tool state to resolve.
+set -uo pipefail
+
+script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/verify-machine"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+repo="$tmp/repo"
+home="$tmp/home"
+npm="$tmp/npm"
+dotnet="$tmp/dotnet"
+launch="$tmp/launch"
+bindir="$tmp/bin"
+mkdir -p "$repo/.config" "$repo/docs/adr" "$repo/docs/investigations" \
+  "$home" "$launch" "$bindir" "$npm/node_modules/@btp/hub" \
+  "$npm/node_modules/.bin" "$dotnet"
+
+cat >"$repo/package.json" <<'EOF'
+{
+  "name": "fixture",
+  "private": true,
+  "dependencies": {
+    "@btp/hub": "1.0.0"
+  }
+}
+EOF
+cat >"$repo/package-lock.json" <<'EOF'
+{
+  "name": "fixture",
+  "lockfileVersion": 3,
+  "packages": {
+    "": {
+      "name": "fixture",
+      "dependencies": {
+        "@btp/hub": "1.0.0"
+      }
+    }
+  }
+}
+EOF
+cat >"$repo/.config/dotnet-tools.json" <<'EOF'
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "aspire.cli": {
+      "version": "17.0.2",
+      "commands": ["aspire"]
+    }
+  }
+}
+EOF
+cat >"$repo/.zshenv" <<'EOF'
+export SOPS_AGE_KEY_CMD="security find-generic-password -s fnox -a age-key -w"
+EOF
+cat >"$repo/docs/adr/0001-old.md" <<'EOF'
+Historical ADR prose about mise and fnox shims.
+EOF
+cat >"$repo/docs/investigations/2026-12-26-old.md" <<'EOF'
+Historical investigation prose about mise and fnox.
+EOF
+cat >"$repo/README.md" <<'EOF'
+A promise to optimise the premise, no legacy tool names here.
+EOF
+
+cat >"$npm/node_modules/@btp/hub/package.json" <<'EOF'
+{
+  "name": "@btp/hub",
+  "version": "1.0.0",
+  "bin": {
+    "hub": "cli.js"
+  }
+}
+EOF
+printf '#!/bin/sh\n' >"$npm/node_modules/.bin/hub"
+chmod +x "$npm/node_modules/.bin/hub"
+printf '#!/bin/sh\n' >"$dotnet/aspire"
+chmod +x "$dotnet/aspire"
+
+cat >"$bindir/nix" <<'EOF'
+#!/usr/bin/env bash
+args="$*"
+[ "${FAKE_NIX_FAIL:-0}" = 1 ] && { echo "fake nix eval failure" >&2; exit 1; }
+if [ "${FAKE_NIX_EMPTY_HOMEBREW:-0}" = 1 ]; then
+  case "$args" in
+    *homebrew.brews* | *homebrew.casks* | *homebrew.taps*) echo '[]'; exit 0 ;;
+  esac
+fi
+case "$args" in
+  *darwinConfigurations.home.config.system.build.toplevel.drvPath*) echo "/nix/store/fake-home.drv" ;;
+  *darwinConfigurations.work.config.system.build.toplevel.drvPath*) echo "/nix/store/fake-work.drv" ;;
+  *darwinConfigurations.home.config.homebrew.brews*) echo '["podman","workmux"]' ;;
+  *darwinConfigurations.home.config.homebrew.casks*) echo '["1password"]' ;;
+  *darwinConfigurations.home.config.homebrew.taps*) echo '["controlplaneio-fluxcd/tap"]' ;;
+  *darwinConfigurations.work.config.homebrew.brews*) echo '["podman","awscli"]' ;;
+  *darwinConfigurations.work.config.homebrew.casks*) echo '["coderabbit"]' ;;
+  *darwinConfigurations.work.config.homebrew.taps*) echo '["showpad/gitlab"]' ;;
+  *) echo "unexpected nix args: $args" >&2; exit 2 ;;
+esac
+EOF
+chmod +x "$bindir/nix"
+
+fail=0
+OUT=""
+RC=0
+run() {
+  local envs=()
+  while [ $# -gt 0 ] && [ "$1" != -- ]; do
+    envs+=("$1")
+    shift
+  done
+  shift
+  OUT="$(env HOME="$home" REPO_ROOT="$repo" NPM_GLOBAL_PREFIX="$npm" \
+    DOTNET_TOOLS_DIR="$dotnet" LAUNCH_AGENTS_DIR="$launch" \
+    NIX_BIN="$bindir/nix" PATH="$bindir:$PATH" \
+    ${envs[@]+"${envs[@]}"} "$script" 2>&1)"
+  RC=$?
+}
+expect_pass() { # expect_pass <name>
+  if [ "$RC" = 0 ] && grep -qF 'verify-machine: PASS' <<<"$OUT"; then
+    printf '  ok    %s\n' "$1"
+  else
+    printf '  FAIL  %s: expected pass, rc=%s\n%s\n' "$1" "$RC" "$OUT"
+    fail=1
+  fi
+}
+expect_fail() { # expect_fail <name> <needle>
+  if [ "$RC" != 0 ] && grep -qF 'verify-machine: FAIL' <<<"$OUT" &&
+    grep -qF -- "$2" <<<"$OUT"; then
+    printf '  ok    %s\n' "$1"
+  else
+    printf '  FAIL  %s: expected fail with [%s], rc=%s\n%s\n' "$1" "$2" "$RC" "$OUT"
+    fail=1
+  fi
+}
+
+run --
+expect_pass "clean fixture"
+
+printf 'use ~/.local/bin/mise here\n' >"$repo/notes.txt"
+run --
+expect_fail "repo legacy reference" "notes.txt"
+rm -f "$repo/notes.txt"
+
+mkdir -p "$repo/.config/mise"
+run --
+expect_fail "repo legacy config directory" "legacy configuration file in repo"
+rm -rf "$repo/.config/mise"
+
+mkdir -p "$home/.config/mise"
+run --
+expect_fail "home legacy config directory" "legacy configuration or binary present"
+rm -rf "$home/.config/mise"
+
+mkdir -p "$home/.local/bin"
+printf '#!/bin/sh\n' >"$home/.local/bin/mise"
+run --
+expect_fail "home legacy binary" "legacy configuration or binary present"
+rm -rf "$home/.local/bin"
+
+mkdir -p "$home/.local/share/mise/shims"
+run --
+expect_fail "home shim directory" "legacy configuration or binary present"
+rm -rf "$home/.local/share"
+rmdir "$home/.local" 2>/dev/null || true
+
+cat >"$launch/dev.mise.hub.plist" <<'EOF'
+<plist><dict></dict></plist>
+EOF
+run --
+expect_fail "legacy launchd agent filename" "legacy launchd agent present"
+rm -f "$launch/dev.mise.hub.plist"
+
+cat >"$launch/dev.jonno.hub.plist" <<'EOF'
+<plist><dict><key>ProgramArguments</key><array><string>/Users/jonno/.local/share/mise/shims/hub</string></array></dict></plist>
+EOF
+run --
+expect_fail "launchd payload shim reference" "dev.jonno.hub.plist"
+rm -f "$launch/dev.jonno.hub.plist"
+
+cat >"$launch/dev.jonno.hub.plist" <<'EOF'
+<plist><dict><key>ProgramArguments</key><array><string>/Users/jonno/.local/share/npm-global/node_modules/.bin/hub</string></array></dict></plist>
+EOF
+run --
+expect_pass "clean launchd payload"
+rm -f "$launch/dev.jonno.hub.plist"
+
+run FAKE_NIX_FAIL=1 --
+expect_fail "broken Nix evaluation" "does not evaluate"
+
+run FAKE_NIX_EMPTY_HOMEBREW=1 --
+expect_fail "empty Homebrew declaration" "not a non-empty string array"
+
+sed -i.bak 's/"version": "1.0.0"/"version": "1.0.1"/' "$npm/node_modules/@btp/hub/package.json"
+run --
+expect_fail "installed npm version drift" "manifest pins 1.0.0"
+mv "$npm/node_modules/@btp/hub/package.json.bak" "$npm/node_modules/@btp/hub/package.json"
+
+rm -f "$npm/node_modules/.bin/hub"
+run --
+expect_fail "missing npm bin" "@btp/hub"
+printf '#!/bin/sh\n' >"$npm/node_modules/.bin/hub"
+chmod +x "$npm/node_modules/.bin/hub"
+
+sed -i.bak 's/"@btp\/hub": "1.0.0"/"@btp\/hub": "1.0.1"/' "$repo/package-lock.json"
+run --
+expect_fail "lockfile drift" "dependencies differ"
+mv "$repo/package-lock.json.bak" "$repo/package-lock.json"
+
+rm -f "$dotnet/aspire"
+run --
+expect_fail "missing dotnet tool command" "dotnet tool command missing"
+printf '#!/bin/sh\n' >"$dotnet/aspire"
+chmod +x "$dotnet/aspire"
+
+run --
+expect_pass "clean fixture again"
+
+if [ "$fail" = 0 ]; then
+  echo "verify-machine test: PASS"
+else
+  echo "verify-machine test: FAIL"
+fi
+exit "$fail"

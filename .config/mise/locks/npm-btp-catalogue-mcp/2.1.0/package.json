@@ -1,7 +1,0 @@
-{
-  "name": "mise-npm-install",
-  "private": true,
-  "dependencies": {
-    "@btp/catalogue-mcp": "2.1.0"
-  }
-}

@@ -18,7 +18,6 @@ let
   symlinkEachTargets = {
     ".config/1Password" = ".config/1Password";
     ".config/hk" = ".config/hk";
-    ".config/mise" = ".config/mise";
     ".config/zellij" = ".config/zellij";
     ".config/zsh" = ".config/zsh";
     ".zprezto-contrib" = ".zprezto-contrib";

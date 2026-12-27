@@ -38,13 +38,20 @@ refresh-secrets:
 bootstrap-repos:
     @scripts/bootstrap-repos
 
+# Pinned tool manifests; each has exactly one owner.
+install-npm-tools:
+    @scripts/install-npm-tools
+
+install-dotnet-tools:
+    @scripts/install-dotnet-tools
+
+# Verify machine tool ownership: no legacy manager residue; declared state resolves.
+verify-machine:
+    @scripts/verify-machine
+
 # Diff nix/dotfiles-manifest.nix against git ls-files (fails on undeclared files).
 dotfiles-audit:
     @scripts/dotfiles-audit
-
-# Fail if Nix and mise shims both provide an executable.
-shadowing-audit:
-    @scripts/shadowing-audit
 
 # Build the nix-darwin configuration without switching (profile: home or work).
 darwin-build profile="home":

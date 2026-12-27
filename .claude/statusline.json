@@ -1,4 +1,8 @@
 {
+	"env": {
+		"DISABLE_AUTOUPDATER": "1",
+		"DISABLE_UPDATES": "1"
+	},
 	"statusLine": {
 		"type": "command",
 		"command": "bash ~/.claude/statusline-command.sh"

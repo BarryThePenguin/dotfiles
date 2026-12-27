@@ -21,13 +21,15 @@ let
   dotfilesDir = "${homeDir}/src/btp/dotfiles";
   withSecrets = "${dotfilesDir}/scripts/with-secrets";
 
-  # Declared binary paths. `hub` is the internal @btp/hub npm CLI and `aspire`
-  # has no nixpkgs package yet; both stay on mise until ticket 73 owns the npm
-  # manifest / machine tool ownership. `otelcol-contrib` and `watchexec` are
-  # Nix packages (no mise shims).
-  hubBinary = "${homeDir}/.local/share/mise/shims/hub"; # TODO(btp/home#73)
-  aspireBinary = "${homeDir}/.local/share/mise/shims/aspire"; # TODO(btp/home#73)
-  miseBinary = "${homeDir}/.local/bin/mise"; # work assistant-sync still uses mise tasks
+  # Declared binary paths. `hub` comes from the global npm manifest in
+  # package.json and `aspire` from the .NET tool manifest in
+  # .config/dotnet-tools.json; both install into deterministic directories so
+  # launchd never resolves through a shim directory. `otelcol-contrib` and
+  # `watchexec` are Nix packages.
+  npmGlobalBin = "${homeDir}/.local/share/npm-global/node_modules/.bin";
+  dotnetToolsBin = "${homeDir}/.local/share/dotnet-tools";
+  hubBinary = "${npmGlobalBin}/hub";
+  aspireBinary = "${dotnetToolsBin}/aspire";
   otelcolBinary = lib.getExe' pkgs.opentelemetry-collector-contrib "otelcol-contrib";
   watchexecBinary = lib.getExe pkgs.watchexec;
 
@@ -36,6 +38,8 @@ let
     "/run/current-system/sw/bin"
     "/opt/homebrew/bin"
     "${homeDir}/.local/bin"
+    npmGlobalBin
+    dotnetToolsBin
     "${dotfilesDir}/scripts"
     "/usr/bin"
     "/bin"
@@ -196,50 +200,6 @@ let
       };
     };
 
-    # The assistant checkout's sync tasks have not been migrated yet (work
-    # repo, separate from btp/home#71). Keep the old mise invocation until it
-    # is.
-    assistant-sync-watch = {
-      command = cmd [
-        miseBinary
-        "watch"
-        "sync"
-      ];
-      serviceConfig = {
-        RunAtLoad = true;
-        KeepAlive = {
-          SuccessfulExit = false;
-        };
-        ThrottleInterval = 60;
-        Nice = 10;
-        EnvironmentVariables = {
-          DOTFILES = dotfilesDir;
-          PATH = agentPath;
-        };
-        WorkingDirectory = "${homeDir}/src/assistant";
-        StandardOutPath = logFile "assistant-sync";
-        StandardErrorPath = errLogFile "assistant-sync";
-      };
-    };
-
-    assistant-sync = {
-      command = cmd [
-        miseBinary
-        "run"
-        "sync"
-      ];
-      serviceConfig = {
-        StartInterval = 600;
-        Nice = 10;
-        EnvironmentVariables = {
-          DOTFILES = dotfilesDir;
-          PATH = agentPath;
-        };
-        WorkingDirectory = "${homeDir}/src/assistant";
-        StandardOutPath = logFile "assistant-sync";
-        StandardErrorPath = errLogFile "assistant-sync";
-      };
-    };
   };
 in
 {

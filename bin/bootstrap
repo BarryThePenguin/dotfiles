@@ -45,4 +45,9 @@ if [[ "$PROFILE" == "devcontainer" ]]; then
   fi
 else
   "$DOTFILES_DIR/scripts/darwin-switch" "$PROFILE"
+  export PATH="/etc/profiles/per-user/${USER}/bin:$PATH"
+  "$DOTFILES_DIR/scripts/install-npm-tools"
+  if [[ "$PROFILE" == "work" ]]; then
+    "$DOTFILES_DIR/scripts/install-dotnet-tools"
+  fi
 fi

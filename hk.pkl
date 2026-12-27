@@ -17,7 +17,9 @@ local linters = new Mapping<String, Step> {
             "scripts/bootstrap-repos",
             "scripts/darwin-switch",
             "scripts/dotfiles-audit",
-            "scripts/shadowing-audit"
+            "scripts/install-npm-tools",
+            "scripts/install-dotnet-tools",
+            "scripts/verify-machine"
         )
         check = "shellcheck {{files}}"
     }
@@ -38,10 +40,22 @@ local linters = new Mapping<String, Step> {
         )
         check = "scripts/with-secrets.test.sh"
     }
+    // The machine verification gate checks for legacy manager residue and that
+    // the declared Nix, Homebrew and npm state resolves. Its hermetic fixture
+    // test runs the gate against both clean and polluted fake machine trees.
+    ["verify_machine_test"] = new Step {
+        glob = List(
+            "scripts/verify-machine",
+            "scripts/verify-machine.test.sh",
+            "nix/darwin.nix",
+            "nix/homebrew.nix",
+            "nix/packages.nix",
+            "package.json",
+            "package-lock.json",
+            ".config/dotnet-tools.json"
+        )
+        check = "scripts/verify-machine.test.sh"
+    }
 }
-
-// mise's per-tool lockfiles (.config/mise/locks/**) are generated,
-// vendored package.json/lockfile pairs, not project source — exclude them from linting.
-exclude = List(".config/mise/locks/**")
 
 steps = linters

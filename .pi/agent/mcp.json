@@ -6,11 +6,6 @@
 				"Authorization": "Bearer ${NOGON__APP__ACCESS_TOKEN}"
 			},
 			"description": "Search and fetch pages from Jonno's Nogon index"
-		},
-		"mise": {
-			"command": "/Users/jonno/.local/bin/mise",
-			"args": ["mcp"],
-			"description": "Manage mise dev tools, tasks, and environments"
 		}
 	}
 }

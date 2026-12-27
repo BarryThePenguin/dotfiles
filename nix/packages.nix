@@ -1,8 +1,10 @@
-# Nix-owned tools. Every package here is removed from mise's [tools] in the
-# same change (one-owner invariant). Tools nixpkgs lacks or lags materially
-# behind upstream stay in .config/mise/*.toml with a justification.
+# Nix-owned tools. Every package here has exactly one machine owner. Tools
+# nixpkgs lacks use Homebrew, the global npm manifest, the .NET tool manifest or
+# a small derivation (nix/twg.nix) when no channel exists.
 { pkgs }:
 let
+  twg = import ./twg.nix { inherit pkgs; };
+
   base = with pkgs; [
     age
     ast-grep
@@ -61,6 +63,7 @@ let
     git-lfs
     glab
     ilspycmd
+    twg
   ];
 in
 {

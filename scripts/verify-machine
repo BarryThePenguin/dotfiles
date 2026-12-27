@@ -1,0 +1,211 @@
+#!/usr/bin/env bash
+# Machine bootstrap verification gate. Fails when any legacy single-maintainer
+# tool-manager configuration file, binary, shim directory, shell/plugin
+# reference or launchd reference remains, and positively checks that the
+# declared Nix profiles, Homebrew lists, npm manifest and .NET tool manifest
+# resolve. Dated ADR/investigation prose and the historical keychain service
+# identity are the only allowlisted references.
+#
+# Environment overrides keep the gate testable:
+#   REPO_ROOT, HOME, NPM_GLOBAL_PREFIX, DOTNET_TOOLS_DIR,
+#   LAUNCH_AGENTS_DIR, NIX_BIN
+set -euo pipefail
+
+repo="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+home_dir="${HOME:?HOME must be set}"
+npm_prefix="${NPM_GLOBAL_PREFIX:-$home_dir/.local/share/npm-global}"
+npm_bin_dir="$npm_prefix/node_modules/.bin"
+dotnet_dir="${DOTNET_TOOLS_DIR:-$home_dir/.local/share/dotnet-tools}"
+launch_agents="${LAUNCH_AGENTS_DIR:-$home_dir/Library/LaunchAgents}"
+nix_bin="${NIX_BIN:-nix}"
+
+keychain_identity='security find-generic-password -s fnox -a age-key -w'
+legacy_re='(^|[^[:alnum:]_])(mise|fnox)([^[:alnum:]_]|$)|(mise|fnox)_[a-z]|miserc\.'
+
+fail=0
+problem() {
+  printf 'verify-machine: %s\n' "$*" >&2
+  fail=1
+}
+
+legacy_line() { # legacy_line <line>
+  local line="$1"
+  line="${line//"$keychain_identity"/}"
+  printf '%s\n' "$line" | grep -Eiq "$legacy_re"
+}
+
+scan_file() { # scan_file <path> [display-name]
+  local file="$1" display="${2:-$1}" line lineno=0
+  [ -f "$file" ] || return 0
+  if [ -s "$file" ] && ! LC_ALL=C grep -Iq . "$file"; then
+    return 0
+  fi
+  while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1))
+    if legacy_line "$line"; then
+      problem "legacy tool-manager reference in ${display}:${lineno}: ${line}"
+    fi
+  done <"$file"
+}
+
+list_repo_files() {
+  if git -C "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git -C "$repo" ls-files --cached --others --exclude-standard
+  else
+    (
+      cd "$repo"
+      find . -type f \
+        -not -path './.git/*' \
+        -not -path './node_modules/*' \
+        -not -path './result/*' \
+        -not -name 'result' | sed 's#^\./##'
+    )
+  fi
+}
+
+# --- absent legacy configuration and binaries ---------------------------------
+for rel in \
+  .config/mise .config/fnox .mise \
+  .mise.toml .mise.lock .tool-versions mise.toml mise.lock \
+  mise.home.toml mise.work.toml mise.local.toml miserc.toml \
+  fnox.toml .fnox.toml fnox.local.toml .config/fnox.toml; do
+  if [ -e "$repo/$rel" ] || [ -L "$repo/$rel" ]; then
+    problem "legacy configuration file in repo: $rel"
+  fi
+done
+
+for path in \
+  "$home_dir/.config/mise" "$home_dir/.config/fnox" \
+  "$home_dir/.local/bin/mise" "$home_dir/.local/bin/fnox" \
+  "$home_dir/.local/bin/mise.global.toml" \
+  "$home_dir/.local/share/mise" "$home_dir/.local/state/mise" "$home_dir/.cache/mise" \
+  "$home_dir/.local/share/fnox" "$home_dir/.local/state/fnox" "$home_dir/.cache/fnox" \
+  "$home_dir/.mise.toml" "$home_dir/.mise.lock" "$home_dir/.tool-versions" \
+  "$home_dir/mise.toml" "$home_dir/mise.lock" \
+  "$home_dir/.config/mise.toml" "$home_dir/.config/fnox.toml"; do
+  if [ -e "$path" ] || [ -L "$path" ]; then
+    problem "legacy configuration or binary present: $path"
+  fi
+done
+
+# --- static references in this repo (ADR/investigation prose allowlisted) -----
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  case "$rel" in
+    docs/adr/* | docs/investigations/* | docs/nix-migration.md) continue ;;
+    scripts/verify-machine | scripts/verify-machine.test.sh) continue ;;
+  esac
+  scan_file "$repo/$rel" "$rel"
+done < <(list_repo_files)
+
+# --- launchd references --------------------------------------------------------
+if [ -d "$launch_agents" ]; then
+  for plist in "$launch_agents"/*.plist; do
+    [ -e "$plist" ] || continue
+    name="$(basename "$plist")"
+    if legacy_line "${name//-/ }"; then
+      problem "legacy launchd agent present: $plist"
+    fi
+    scan_file "$plist" "$plist"
+  done
+fi
+
+# --- positive: declared Nix and Homebrew state evaluates ----------------------
+if ! command -v "$nix_bin" >/dev/null 2>&1; then
+  problem "nix not found: $nix_bin"
+else
+  for profile in home work; do
+    if ! drv="$("$nix_bin" eval --raw \
+      "$repo#darwinConfigurations.$profile.config.system.build.toplevel.drvPath" 2>/dev/null)"; then
+      problem "Nix profile $profile does not evaluate"
+    elif [ -z "$drv" ]; then
+      problem "Nix profile $profile evaluated to an empty derivation path"
+    fi
+
+    for kind in brews casks taps; do
+      if ! out="$("$nix_bin" eval --json \
+        "$repo#darwinConfigurations.$profile.config.homebrew.$kind" \
+        --apply 'xs: map (x: if builtins.isString x then x else x.name) xs' 2>/dev/null)"; then
+        problem "Homebrew $profile $kind list does not resolve"
+      elif ! printf '%s' "$out" | jq -e '
+        type == "array" and length > 0 and
+        all(.[]; type == "string" and length > 0)
+      ' >/dev/null 2>&1; then
+        problem "Homebrew $profile $kind list is not a non-empty string array"
+      fi
+    done
+  done
+fi
+
+# --- positive: global npm manifest and installed prefix match -----------------
+manifest="$repo/package.json"
+lockfile="$repo/package-lock.json"
+if [ ! -f "$manifest" ] || [ ! -f "$lockfile" ]; then
+  problem "npm manifest or lockfile missing (expected $manifest and $lockfile)"
+elif ! jq -e '.dependencies | type == "object" and length > 0' "$manifest" >/dev/null 2>&1; then
+  problem "npm manifest has no dependencies"
+elif ! jq -e '
+  [.dependencies | to_entries[] | (.value | test("^[0-9]+\\.[0-9]+\\.[0-9]+"))] | all
+' "$manifest" >/dev/null 2>&1; then
+  problem "npm dependencies must be exact pins"
+elif ! jq -e --slurpfile lock "$lockfile" '
+  .dependencies == $lock[0].packages[""].dependencies
+' "$manifest" >/dev/null 2>&1; then
+  problem "package.json and package-lock.json dependencies differ"
+else
+  if [ ! -d "$npm_bin_dir" ]; then
+    problem "npm global prefix missing: $npm_prefix (run scripts/install-npm-tools)"
+  fi
+  while IFS=$'\t' read -r dep version; do
+    pkg_dir="$npm_prefix/node_modules/$dep"
+    if [ ! -f "$pkg_dir/package.json" ]; then
+      problem "npm package not installed at $pkg_dir"
+      continue
+    fi
+    installed="$(jq -r '.version // empty' "$pkg_dir/package.json" 2>/dev/null || true)"
+    if [ "$installed" != "$version" ]; then
+      problem "npm package $dep is ${installed:-missing}, manifest pins $version"
+    fi
+    pkg_name="$(jq -r '.name // empty' "$pkg_dir/package.json" 2>/dev/null || true)"
+    while IFS= read -r bin; do
+      [ -n "$bin" ] || continue
+      if [ ! -x "$npm_bin_dir/$bin" ]; then
+        problem "npm bin not installed or not executable: $npm_bin_dir/$bin ($dep)"
+      fi
+    done < <(jq -r --arg n "$pkg_name" '
+      if (.bin | type) == "object" then (.bin | keys[])
+      elif (.bin | type) == "string" then ($n | split("/") | last)
+      else empty end
+    ' "$pkg_dir/package.json" 2>/dev/null || true)
+  done < <(jq -r '.dependencies | to_entries[] | "\(.key)\t\(.value)"' "$manifest")
+fi
+
+# --- positive: .NET tool manifest and its installed commands ------------------
+dotnet_manifest="$repo/.config/dotnet-tools.json"
+if [ ! -f "$dotnet_manifest" ]; then
+  problem "dotnet tool manifest missing: $dotnet_manifest"
+elif ! jq -e '
+  .tools | type == "object" and length > 0 and
+  all(to_entries[]; (.value.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+")))
+' "$dotnet_manifest" >/dev/null 2>&1; then
+  problem "dotnet tool manifest is invalid or has non-exact versions"
+else
+  if [ -d "$dotnet_dir" ]; then
+    while IFS= read -r command; do
+      [ -n "$command" ] || continue
+      if [ ! -x "$dotnet_dir/$command" ]; then
+        problem "dotnet tool command missing: $dotnet_dir/$command"
+      fi
+    done < <(jq -r '.tools[].commands[]' "$dotnet_manifest")
+  fi
+  if [ -e "$launch_agents/dev.jonno.aspire-dashboard.plist" ] &&
+    [ ! -x "$dotnet_dir/aspire" ]; then
+    problem "aspire dashboard agent is present but $dotnet_dir/aspire is missing"
+  fi
+fi
+
+if [ "$fail" -ne 0 ]; then
+  printf 'verify-machine: FAIL\n' >&2
+  exit 1
+fi
+printf 'verify-machine: PASS (no legacy residue; Nix, Homebrew and npm state resolve)\n'

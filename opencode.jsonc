@@ -4,7 +4,9 @@
 		"servers": {
 			"knip": {
 				"type": "local",
-				"command": ["npx", "-y", "@knip/mcp"],
+				"command": [
+					"/Users/jonno/.local/share/npm-global/node_modules/.bin/knip-mcp",
+				],
 			},
 		},
 	},

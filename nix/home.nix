@@ -11,6 +11,8 @@ let
   packages = import ./packages.nix { inherit pkgs; };
   baseEnv = {
     EDITOR = "code";
+    # Package-manager pins (package.json + Renovate) own opencode's version.
+    OPENCODE_DISABLE_AUTOUPDATE = "true";
     # Preserve a pre-set endpoint, otherwise default to the local collector.
     OTEL_EXPORTER_OTLP_ENDPOINT = "\${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4318}";
     OTEL_EXPORTER_OTLP_PROTOCOL = "http/protobuf";
@@ -24,6 +26,8 @@ let
     DOCKER_HOST = "unix:///var/run/docker.sock";
     TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE = "/var/run/docker.sock";
     TESTCONTAINERS_RYUK_PRIVILEGED = "true";
+    # dotnet-tools shims find the Nix SDK runtime through DOTNET_ROOT.
+    DOTNET_ROOT = "${pkgs.dotnet-sdk_11}/share/dotnet";
   };
   profileEnv =
     if profile == "home" then
@@ -54,6 +58,8 @@ in
     "${config.home.profileDirectory}/bin"
     "/run/current-system/sw/bin"
     "$HOME/.nix-profile/bin"
+    "$HOME/.local/share/npm-global/node_modules/.bin"
+    "$HOME/.local/share/dotnet-tools"
   ];
 
   programs.direnv = {

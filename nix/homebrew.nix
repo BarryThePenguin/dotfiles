@@ -11,8 +11,10 @@
       "jj"
       "mas"
       "dekit"
+      "podman"
       "terminal-notifier"
       "watchman"
+      "workmux"
       "xorriso"
       "yazi"
       "zsh"
@@ -54,6 +56,17 @@
   };
 
   home = {
+    taps = [
+      {
+        name = "controlplaneio-fluxcd/tap";
+        trusted = true;
+      }
+    ];
+
+    brews = [
+      "controlplaneio-fluxcd/tap/flux-operator"
+    ];
+
     casks = [
       "headlamp"
       "moonlight"
@@ -87,7 +100,10 @@
       }
     ];
 
-    casks = [ "session-manager-plugin" ];
+    casks = [
+      "coderabbit"
+      "session-manager-plugin"
+    ];
 
     masApps = {
       "Okta Verify" = 490179405;

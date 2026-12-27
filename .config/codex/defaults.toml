@@ -4,6 +4,9 @@ sandbox_mode = "workspace-write"
 approval_policy = "on-request"
 approvals_reviewer = "auto_review"
 
+# Versions are owned by the global npm manifest and updated by Renovate.
+check_for_update_on_startup = false
+
 # Shared work MCP servers, matching .mcp.json.
 [mcp_servers.catalogue]
 url = "https://catalogue.jonno.dev/mcp"

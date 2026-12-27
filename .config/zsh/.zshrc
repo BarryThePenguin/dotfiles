@@ -50,7 +50,6 @@ function timezsh() {
 #  Source Prezto
 ###########################
 if [[ -n $INTELLIJ_ENVIRONMENT_READER ]]; then
-	eval "$($HOME/.local/bin/mise activate zsh --shims)"
 	path=(/etc/profiles/per-user/$USER/bin(N) /run/current-system/sw/bin(N) $HOME/.nix-profile/bin(N) $path)
 	typeset -gU path
 else

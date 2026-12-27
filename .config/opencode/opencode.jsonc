@@ -1,6 +1,7 @@
 {
 	"$schema": "https://opencode.ai/config.json",
 	"formatter": true,
+	"update": "disable",
 	"model": "opencode-go/deepseek-v4.1-flash",
 	"tool_output": {
 		"max_lines": 1000,
@@ -110,8 +111,10 @@
 		"servers": {
 			"browse": {
 				"type": "local",
-				"command": ["/Users/jonno/.local/share/mise/shims/browse", "mcp"],
-				"environment": { "OPENCODE_BROWSER_AUTO_UPDATE": "notify" },
+				"command": [
+					"/Users/jonno/.local/share/npm-global/node_modules/.bin/browse",
+					"mcp",
+				],
 			},
 			"catalogue": {
 				"type": "remote",
@@ -128,10 +131,6 @@
 				"headers": {
 					"Authorization": "Bearer {env:NOGON__APP__ACCESS_TOKEN}",
 				},
-			},
-			"mise": {
-				"type": "local",
-				"command": ["/Users/jonno/.local/bin/mise", "mcp"],
 			},
 		},
 	},

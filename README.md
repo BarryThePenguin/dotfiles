@@ -13,20 +13,21 @@ $ curl -fsSL https://raw.githubusercontent.com/BarryThePenguin/dotfiles/main/bin
 clones this repo to `~/src/btp/dotfiles`, clones the mutable checkouts with
 `scripts/bootstrap-repos`, then applies the configuration: `scripts/darwin-switch
 <profile>` on macOS (nix-darwin + home-manager) or the Linux
-`homeConfigurations.devcontainer` inside the devcontainer. The default profile
-is `home`. To build without switching, run `just darwin-build home`.
+`homeConfigurations.devcontainer` inside the devcontainer. On macOS it then
+installs the global npm manifest (`scripts/install-npm-tools`) and, on work, the
+.NET tools (`scripts/install-dotnet-tools`). The default profile is `home`. To
+build without switching, run `just darwin-build home`.
 
 The machine's tools, macOS defaults, declarative Homebrew brews/casks/Mac App
 Store apps, launchd agents, dotfile links and shell environment are declared in
-`flake.nix` and `nix/`. mise remains only for the shrinking hold-back list
-(tools missing from nixpkgs, behind upstream, tracking `latest`, or the
-internal `@btp` npm packages); every tool Nix owns was removed from mise.
-`docs/adr/0001-adopt-nix-darwin.md` records the decisions, measured package
-availability and hold-backs.
+`flake.nix` and `nix/`; machine-only gaps use Homebrew, the pinned global npm
+manifest (`package.json`) or the .NET tool manifest
+(`.config/dotnet-tools.json`). `docs/adr/0001-adopt-nix-darwin.md` and
+`docs/adr/0002-machine-tool-ownership.md` record the decisions.
 
 [AGENTS.md](AGENTS.md) describes the repo layout, the machine-state commands
 (`just darwin-switch`, `just darwin-build`, `just dotfiles-audit`,
-`just shadowing-audit`, `just bootstrap-repos`) and how to run commands with
+`just verify-machine`, `just bootstrap-repos`) and how to run commands with
 secrets via `scripts/with-secrets`. Operational commands are `just` recipes
 (`just --list`), with their bash logic in `scripts/`.
 
