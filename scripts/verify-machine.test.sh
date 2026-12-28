@@ -11,12 +11,14 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 repo="$tmp/repo"
+planning="$tmp/planning"
 home="$tmp/home"
 npm="$tmp/npm"
 dotnet="$tmp/dotnet"
 launch="$tmp/launch"
 bindir="$tmp/bin"
 mkdir -p "$repo/.config" "$repo/docs/adr" "$repo/docs/investigations" \
+  "$planning/docs/adr" "$planning/docs/investigations" \
   "$home" "$launch" "$bindir" "$npm/node_modules/@btp/hub" \
   "$npm/node_modules/.bin" "$dotnet"
 
@@ -67,6 +69,21 @@ EOF
 cat >"$repo/README.md" <<'EOF'
 A promise to optimise the premise, no legacy tool names here.
 EOF
+cat >"$planning/config.toml" <<'EOF'
+name = "home"
+
+[standard]
+mise = false
+EOF
+cat >"$planning/docs/adr/0001-old.md" <<'EOF'
+Historical ADR prose about mise and fnox commands.
+EOF
+cat >"$planning/docs/investigations/2026-12-26-old.md" <<'EOF'
+Historical investigation prose about mise and fnox.
+EOF
+cat >"$planning/README.md" <<'EOF'
+Planning surface; no legacy tool names here.
+EOF
 
 cat >"$npm/node_modules/@btp/hub/package.json" <<'EOF'
 {
@@ -115,9 +132,9 @@ run() {
     shift
   done
   shift
-  OUT="$(env HOME="$home" REPO_ROOT="$repo" NPM_GLOBAL_PREFIX="$npm" \
-    DOTNET_TOOLS_DIR="$dotnet" LAUNCH_AGENTS_DIR="$launch" \
-    NIX_BIN="$bindir/nix" PATH="$bindir:$PATH" \
+  OUT="$(env HOME="$home" REPO_ROOT="$repo" PLANNING_REPO="$planning" \
+    NPM_GLOBAL_PREFIX="$npm" DOTNET_TOOLS_DIR="$dotnet" \
+    LAUNCH_AGENTS_DIR="$launch" NIX_BIN="$bindir/nix" PATH="$bindir:$PATH" \
     ${envs[@]+"${envs[@]}"} "$script" 2>&1)"
   RC=$?
 }
@@ -147,10 +164,52 @@ run --
 expect_fail "repo legacy reference" "notes.txt"
 rm -f "$repo/notes.txt"
 
+printf 'fnox get FORGEJO_TOKEN\n' >"$repo/notes-fnox.txt"
+run --
+expect_fail "repo fnox command reference" "notes-fnox.txt"
+rm -f "$repo/notes-fnox.txt"
+
+cp "$repo/.zshenv" "$tmp/zshenv.bak"
+cat >>"$repo/.zshenv" <<'EOF'
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+EOF
+run --
+expect_fail "shell config shim reference" ".zshenv"
+mv "$tmp/zshenv.bak" "$repo/.zshenv"
+
 mkdir -p "$repo/.config/mise"
 run --
 expect_fail "repo legacy config directory" "legacy configuration file in repo"
 rm -rf "$repo/.config/mise"
+
+printf 'use mise task here\n' >"$planning/notes.txt"
+run --
+expect_fail "planning repo legacy reference" "planning/notes.txt"
+rm -f "$planning/notes.txt"
+
+printf 'fnox get TOKEN\n' >"$planning/commands.md"
+run --
+expect_fail "planning repo fnox reference" "planning/commands.md"
+rm -f "$planning/commands.md"
+
+mkdir -p "$planning/.config/mise"
+run --
+expect_fail "planning legacy config directory" "legacy configuration file in planning home"
+rm -rf "$planning/.config/mise"
+
+touch "$planning/mise.toml"
+run --
+expect_fail "planning legacy config file" "legacy configuration file in planning home"
+rm -f "$planning/mise.toml"
+
+cp "$planning/config.toml" "$tmp/planning-config.bak"
+printf 'mise = true\n' >"$planning/config.toml"
+run --
+expect_fail "planning config mise=true is legacy" "planning/config.toml"
+mv "$tmp/planning-config.bak" "$planning/config.toml"
+
+run --
+expect_pass "planning config mise=false is allowed"
 
 mkdir -p "$home/.config/mise"
 run --
@@ -175,6 +234,13 @@ EOF
 run --
 expect_fail "legacy launchd agent filename" "legacy launchd agent present"
 rm -f "$launch/dev.mise.hub.plist"
+
+cat >"$launch/dev.fnox.hub.plist" <<'EOF'
+<plist><dict></dict></plist>
+EOF
+run --
+expect_fail "legacy fnox launchd agent filename" "legacy launchd agent present"
+rm -f "$launch/dev.fnox.hub.plist"
 
 cat >"$launch/dev.jonno.hub.plist" <<'EOF'
 <plist><dict><key>ProgramArguments</key><array><string>/Users/jonno/.local/share/mise/shims/hub</string></array></dict></plist>

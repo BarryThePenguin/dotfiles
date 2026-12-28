@@ -3,16 +3,19 @@
 # tool-manager configuration file, binary, shim directory, shell/plugin
 # reference or launchd reference remains, and positively checks that the
 # declared Nix profiles, Homebrew lists, npm manifest and .NET tool manifest
-# resolve. Dated ADR/investigation prose and the historical keychain service
-# identity are the only allowlisted references.
+# resolve. Dated ADR/investigation prose, a repo's `config.toml` opt-out key
+# (`mise = false`) and the historical keychain service identity are the only
+# allowlisted references. The planning `home` checkout is scanned too when it
+# exists, so active commands there cannot reintroduce the tool manager.
 #
 # Environment overrides keep the gate testable:
-#   REPO_ROOT, HOME, NPM_GLOBAL_PREFIX, DOTNET_TOOLS_DIR,
+#   REPO_ROOT, HOME, PLANNING_REPO, NPM_GLOBAL_PREFIX, DOTNET_TOOLS_DIR,
 #   LAUNCH_AGENTS_DIR, NIX_BIN
 set -euo pipefail
 
 repo="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 home_dir="${HOME:?HOME must be set}"
+planning_repo="${PLANNING_REPO:-$home_dir/src/btp/home}"
 npm_prefix="${NPM_GLOBAL_PREFIX:-$home_dir/.local/share/npm-global}"
 npm_bin_dir="$npm_prefix/node_modules/.bin"
 dotnet_dir="${DOTNET_TOOLS_DIR:-$home_dir/.local/share/dotnet-tools}"
@@ -34,26 +37,38 @@ legacy_line() { # legacy_line <line>
   printf '%s\n' "$line" | grep -Eiq "$legacy_re"
 }
 
+config_optout() { # config_optout <line>: allow only a config.toml `mise = false`
+  printf '%s\n' "$1" |
+    grep -Eq '^[[:space:]]*mise[[:space:]]*=[[:space:]]*false[[:space:]]*(#.*)?$'
+}
+
 scan_file() { # scan_file <path> [display-name]
-  local file="$1" display="${2:-$1}" line lineno=0
+  local file="$1" display="${2:-$1}" line lineno=0 is_config=0
   [ -f "$file" ] || return 0
+  case "$file" in
+    config.toml | */config.toml) is_config=1 ;;
+  esac
   if [ -s "$file" ] && ! LC_ALL=C grep -Iq . "$file"; then
     return 0
   fi
   while IFS= read -r line || [ -n "$line" ]; do
     lineno=$((lineno + 1))
     if legacy_line "$line"; then
+      if [ "$is_config" = 1 ] && config_optout "$line"; then
+        continue
+      fi
       problem "legacy tool-manager reference in ${display}:${lineno}: ${line}"
     fi
   done <"$file"
 }
 
-list_repo_files() {
-  if git -C "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    git -C "$repo" ls-files --cached --others --exclude-standard
+list_repo_files() { # list_repo_files [root] (default: this repo)
+  local root="${1:-$repo}"
+  if git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git -C "$root" ls-files --cached --others --exclude-standard
   else
     (
-      cd "$repo"
+      cd "$root"
       find . -type f \
         -not -path './.git/*' \
         -not -path './node_modules/*' \
@@ -64,15 +79,24 @@ list_repo_files() {
 }
 
 # --- absent legacy configuration and binaries ---------------------------------
-for rel in \
-  .config/mise .config/fnox .mise \
-  .mise.toml .mise.lock .tool-versions mise.toml mise.lock \
-  mise.home.toml mise.work.toml mise.local.toml miserc.toml \
-  fnox.toml .fnox.toml fnox.local.toml .config/fnox.toml; do
+legacy_paths=(
+  .config/mise .config/fnox .mise
+  .mise.toml .mise.lock .tool-versions mise.toml mise.lock
+  mise.home.toml mise.work.toml mise.local.toml miserc.toml
+  fnox.toml .fnox.toml fnox.local.toml .config/fnox.toml
+)
+for rel in "${legacy_paths[@]}"; do
   if [ -e "$repo/$rel" ] || [ -L "$repo/$rel" ]; then
     problem "legacy configuration file in repo: $rel"
   fi
 done
+if [ -n "$planning_repo" ] && [ -d "$planning_repo" ]; then
+  for rel in "${legacy_paths[@]}"; do
+    if [ -e "$planning_repo/$rel" ] || [ -L "$planning_repo/$rel" ]; then
+      problem "legacy configuration file in planning home: $rel"
+    fi
+  done
+fi
 
 for path in \
   "$home_dir/.config/mise" "$home_dir/.config/fnox" \
@@ -88,7 +112,7 @@ for path in \
   fi
 done
 
-# --- static references in this repo (ADR/investigation prose allowlisted) -----
+# --- static references in this repo and the planning home repo ----------------
 while IFS= read -r rel; do
   [ -n "$rel" ] || continue
   case "$rel" in
@@ -97,6 +121,17 @@ while IFS= read -r rel; do
   esac
   scan_file "$repo/$rel" "$rel"
 done < <(list_repo_files)
+
+if [ -n "$planning_repo" ] && [ -d "$planning_repo" ]; then
+  planning_label="$(basename "$planning_repo")"
+  while IFS= read -r rel; do
+    [ -n "$rel" ] || continue
+    case "$rel" in
+      docs/adr/* | docs/investigations/*) continue ;;
+    esac
+    scan_file "$planning_repo/$rel" "$planning_label/$rel"
+  done < <(list_repo_files "$planning_repo")
+fi
 
 # --- launchd references --------------------------------------------------------
 if [ -d "$launch_agents" ]; then

@@ -78,8 +78,9 @@ docs/adr/         machine-state decision records
   the only self-owned derivation, for the vendor binary with no package
   channel.
 - `just verify-machine` checks that no legacy tool-manager configuration,
-  binary, shim directory or launchd reference remains, and that the declared
-  Nix, Homebrew and npm state resolves.
+  binary, shim directory, active shell/script reference or launchd reference
+  remains in this checkout, the machine home or the planning `home` checkout,
+  and that the declared Nix, Homebrew and npm state resolves.
 
 ## Operational commands
 
