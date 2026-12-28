@@ -152,7 +152,7 @@ run -- --cached --as-file TEST_ALPHA --as-file ALIAS=TEST_BETA TEST_ALPHA TEST_B
   [ -f "$TEST_ALPHA" ] || exit 12
   [ "$(cat "$TEST_ALPHA")" = "alpha-cache" ] || exit 13
   [ "$(cat "$ALIAS")" = "beta-cache" ] || exit 14
-  [ "$(stat -f %Lp "$TEST_ALPHA" 2>/dev/null || stat -c %a "$TEST_ALPHA")" = 600 ] || exit 15
+  [ "$(stat -c %a "$TEST_ALPHA" 2>/dev/null || stat -f %Lp "$TEST_ALPHA")" = 600 ] || exit 15
   case "$TEST_ALPHA" in "$TMPDIR"/*) ;; *) exit 16 ;; esac
   printf "%s\n%s\n" "$TEST_ALPHA" "$ALIAS" > "${RAN%/*}/paths"'
 t "as-file exposes a private temp path, not the value" 0 "$RC"
