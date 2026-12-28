@@ -46,14 +46,14 @@ function timezsh() {
     for i in $(seq 1 10); do /usr/bin/time $shell -i -c exit; done
 }
 
-###########################
-#  Source Prezto
-###########################
+# Foreign repos: enter their flake devShell in zsh.
+nixdev() {
+    nix develop --command zsh "$@"
+}
+
 if [[ -n $INTELLIJ_ENVIRONMENT_READER ]]; then
 	path=(/etc/profiles/per-user/$USER/bin(N) /run/current-system/sw/bin(N) $HOME/.nix-profile/bin(N) $path)
 	typeset -gU path
-else
-	source "$ZDOTDIR/.zprezto/init.zsh"
 fi
 
 if [[ "$TERM" == "xterm-ghostty" ]] && [[ -z "$ZELLIJ" ]]; then

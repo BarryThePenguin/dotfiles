@@ -44,10 +44,5 @@ if [[ "$PROFILE" == "devcontainer" ]]; then
     direnv allow "$DOTFILES_DIR" || true
   fi
 else
-  "$DOTFILES_DIR/scripts/darwin-switch" "$PROFILE"
-  export PATH="/etc/profiles/per-user/${USER}/bin:$PATH"
-  "$DOTFILES_DIR/scripts/install-npm-tools"
-  if [[ "$PROFILE" == "work" ]]; then
-    "$DOTFILES_DIR/scripts/install-dotnet-tools"
-  fi
+  "$DOTFILES_DIR/scripts/apply" "$PROFILE"
 fi

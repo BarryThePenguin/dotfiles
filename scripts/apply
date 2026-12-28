@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Apply a nix-darwin profile and converge the pinned out-of-store tool
+# manifests, then run the machine verification gate.
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+profile="${1:-home}"
+
+case "$profile" in
+  home|work) ;;
+  *)
+    printf 'usage: %s [home|work]\n' "$0" >&2
+    exit 2
+    ;;
+esac
+
+"$repo/scripts/darwin-switch" "$profile"
+
+export PATH="/etc/profiles/per-user/${USER}/bin:$PATH"
+"$repo/scripts/install-npm-tools"
+if [[ "$profile" == "work" ]]; then
+  "$repo/scripts/install-dotnet-tools"
+fi
+
+"$repo/scripts/verify-machine"

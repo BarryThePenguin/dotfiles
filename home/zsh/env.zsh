@@ -1,13 +1,5 @@
 username="btp"
 
-# Home Manager session variables (PATH, EDITOR, OTEL_* exports).
-for hm_vars in "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh" "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"; do
-  if [[ -r "$hm_vars" ]]; then
-    source "$hm_vars"
-    break
-  fi
-done
-
 # utf-8 & screen
 export LC_ALL="en_US.UTF-8"
 
@@ -32,13 +24,13 @@ if type brew &>/dev/null; then
 fi
 
 # Ensure that a non-login, non-interactive shell has a defined environment.
-if [[ ( "$SHLVL" -eq 1 && ! -o LOGIN ) && -s "${ZDOTDIR}/.zprofile" ]]; then
-  source "${ZDOTDIR}/.zprofile"
+if [[ ( "$SHLVL" -eq 1 && ! -o LOGIN ) && -s "${ZDOTDIR:-$HOME/.config/zsh}/.zprofile" ]]; then
+  source "${ZDOTDIR:-$HOME/.config/zsh}/.zprofile"
 fi
 
 # shortcut to this dotfiles path is $ZSH
-export ZSH="$HOME/src/$username/dotfiles";
-export DOTFILES="$HOME/src/$username/dotfiles";
+export ZSH="$HOME/src/btp/dotfiles";
+export DOTFILES="$HOME/src/btp/dotfiles";
 
 export EDITOR="code";
 export SOPS_AGE_KEY_CMD="security find-generic-password -s fnox -a age-key -w"

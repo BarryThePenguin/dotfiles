@@ -19,7 +19,7 @@ justfile          task entry points (net, retro, skills, browse, nix audits)
 nix/              nix-darwin + home-manager modules, package lists, dotfile manifest
 docs/agents/      per-skill config (issue tracker, triage labels, domain docs)
 docs/adr/         machine-state decision records
-.zshenv           sets ZDOTDIR; always sourced
+home/zsh/         shell fragments rendered into the Home Manager zsh config
 ```
 
 ## Machine state (Nix)
@@ -38,16 +38,16 @@ docs/adr/         machine-state decision records
   `package-lock.json`), or the .NET tool manifest (`.config/dotnet-tools.json`).
   Moving a tool deletes its other declaration in the same change, and the
   `verify-machine` gate fails on any legacy tool-manager residue.
-- Apply a profile with `just darwin-switch home` (or `work`); preview with
-  `just darwin-build home` (`scripts/darwin-switch [home|work] [--build]`).
-  Never switch on a machine you are not applying to without reading the ADR.
-  Profiles: home/work are chosen by `darwinConfigurations.<profile>`.
+- Apply a profile with `just apply home` (or `work`): nix-darwin switch, global
+  npm manifest install, work .NET tools, then `verify-machine`. Preview with
+  `just darwin-build home`; apply only the CLI with `just darwin-switch home`
+  (`scripts/darwin-switch [home|work] [--build]`). Never switch on a machine
+  you are not applying to without reading the ADR. Profiles: home/work are
+  chosen by `darwinConfigurations.<profile>`.
 - Clean-machine setup is `bin/bootstrap [home|work|devcontainer]`: installs
-  Determinate Nix, clones this repo, runs `scripts/bootstrap-repos`, applies the
-  profile, then installs the declared global npm manifest
-  (`scripts/install-npm-tools`) and, on work, the .NET tool manifest
-  (`scripts/install-dotnet-tools`). `scripts/bootstrap-repos` clones the
-  mutable checkouts (Nix cannot own them).
+  Determinate Nix, clones this repo, runs `scripts/bootstrap-repos`, then runs
+  `scripts/apply` on macOS or the home-manager switch in the devcontainer.
+  `scripts/bootstrap-repos` clones the mutable checkouts (Nix cannot own them).
 - Dotfile links use `config.lib.file.mkOutOfStoreSymlink` for live-edit
   semantics. `nix/dotfiles-manifest.nix` explicitly enumerates managed files
   because Nix cannot run `git ls-files` in pure evaluation; after adding or
@@ -89,13 +89,14 @@ docs/adr/         machine-state decision records
 `just skills-sync`, `just skills-update`, `just browse-extension`,
 `just browse-pair`, `just refresh-secrets`, `just bootstrap-repos`,
 `just install-npm-tools`, `just install-dotnet-tools`, `just verify-machine`,
-`just dotfiles-audit`, `just darwin-build`, `just darwin-switch`. Run
+`just dotfiles-audit`, `just darwin-build`, `just darwin-switch`, `just apply`.
+Run
 `just net-check` first when a tool fails after laptop sleep.
 
 ## Secrets
 
 1Password is the single source of truth. `op` resolves live values and the age
-key stays in the login keychain (`SOPS_AGE_KEY_CMD` in `.zshenv`; the keychain
+key stays in the login keychain (`SOPS_AGE_KEY_CMD` in `home/zsh/env.zsh`; the keychain
 service name is a historical convention). `scripts/op-map` lists each secret
 name and its 1Password item/field reference.
 

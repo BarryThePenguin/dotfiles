@@ -50,7 +50,7 @@ cleanup_old_state() {
 }
 
 cleanup_old_state
-"${darwin_rebuild[@]}" switch --flake "${repo}#${profile}"
+"${darwin_rebuild[@]}" switch --sudo --flake "${repo}#${profile}"
 
 direnv_bin="/etc/profiles/per-user/${USER}/bin/direnv"
 if [ -x "$direnv_bin" ]; then

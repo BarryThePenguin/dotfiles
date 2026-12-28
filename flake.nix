@@ -91,23 +91,21 @@
         ];
       };
 
-      devShells = forAllSystems (
-        pkgs:
-        {
-          default = pkgs.mkShell {
-            packages = with pkgs; [
-              bash
-              coreutils
-              git
-              hk
-              jq
-              nodejs_26
-              prettier
-              shellcheck
-            ];
-          };
-        }
-      );
+      devShells = forAllSystems (pkgs: {
+        default = pkgs.mkShell {
+          packages = with pkgs; [
+            bash
+            coreutils
+            git
+            hk
+            jq
+            nodejs_26
+            nixfmt
+            prettier
+            shellcheck
+          ];
+        };
+      });
 
       formatter = forAllSystems (pkgs: pkgs.nixfmt);
     };

@@ -16,6 +16,7 @@ local linters = new Mapping<String, Step> {
             "scripts/refresh-secrets",
             "scripts/bootstrap-repos",
             "scripts/darwin-switch",
+            "scripts/apply",
             "scripts/dotfiles-audit",
             "scripts/install-npm-tools",
             "scripts/install-dotnet-tools",
@@ -39,6 +40,15 @@ local linters = new Mapping<String, Step> {
             "scripts/op-map"
         )
         check = "scripts/with-secrets.test.sh"
+    }
+    // Format-check the machine flake and evaluate both darwin profiles.
+    ["nixfmt"] = new Step {
+        glob = List("flake.nix", "nix/*.nix")
+        check = "nixfmt --check {{files}}"
+    }
+    ["nix_profiles"] = new Step {
+        glob = List("flake.nix", "flake.lock", "nix/*.nix")
+        check = "nix eval --raw .#darwinConfigurations.home.config.system.build.toplevel.drvPath >/dev/null && nix eval --raw .#darwinConfigurations.work.config.system.build.toplevel.drvPath >/dev/null"
     }
     // The machine verification gate checks for legacy manager residue and that
     // the declared Nix, Homebrew and npm state resolves. Its hermetic fixture

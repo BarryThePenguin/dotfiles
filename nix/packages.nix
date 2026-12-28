@@ -71,5 +71,13 @@ in
 
   packagesFor =
     profile:
-    base ++ (if profile == "home" then home else if profile == "work" then work else [ ]);
+    base
+    ++ (
+      if profile == "home" then
+        home
+      else if profile == "work" then
+        work
+      else
+        [ ]
+    );
 }

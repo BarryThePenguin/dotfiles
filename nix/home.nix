@@ -62,8 +62,61 @@ in
     "$HOME/.local/share/dotnet-tools"
   ];
 
+  programs.zsh = {
+    enable = true;
+    dotDir = "${config.xdg.configHome}/zsh";
+    envExtra = ''
+      ${builtins.readFile ../home/zsh/env.zsh}
+      # Re-apply the current generation even under a long-lived parent.
+      unset __HM_SESS_VARS_SOURCED
+      . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
+      typeset -U path
+    '';
+    profileExtra = builtins.readFile ../home/zsh/profile.zsh;
+    initContent = builtins.readFile ../home/zsh/init.zsh;
+    loginExtra = builtins.readFile ../home/zsh/login.zsh;
+    logoutExtra = builtins.readFile ../home/zsh/logout.zsh;
+    prezto = {
+      enable = true;
+      pmoduleDirs = [ "${config.home.homeDirectory}/.zprezto-contrib" ];
+      editor.keymap = "emacs";
+      pmodules = [
+        "environment"
+        "terminal"
+        "editor"
+        "history"
+        "directory"
+        "spectrum"
+        "brew"
+        "utility"
+        "completion"
+        "atuin"
+        "kubectl"
+        "starship"
+        "hk"
+        "gh"
+        "npm"
+        "flux"
+        "op"
+        "jj"
+        "workmux"
+        "podman"
+        "history-substring-search"
+        "autosuggestions"
+        "gpg"
+        "zsh-notify"
+      ];
+      extraConfig = ''
+        zstyle ':notify:*' error-title "Command failed"
+        zstyle ':notify:*' success-title "Command finished"
+      '';
+    };
+  };
+
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
+    enableZshIntegration = true;
+    config.global.hide_env_diff = true;
   };
 }

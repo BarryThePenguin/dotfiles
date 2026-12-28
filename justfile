@@ -60,3 +60,7 @@ darwin-build profile="home":
 # Apply the nix-darwin configuration for a profile (profile: home or work).
 darwin-switch profile="home":
     @scripts/darwin-switch {{profile}}
+
+# Apply a profile and converge the global npm/.NET manifests, then verify.
+apply profile="home":
+    @scripts/apply {{profile}}

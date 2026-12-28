@@ -19,7 +19,6 @@ let
     ".config/1Password" = ".config/1Password";
     ".config/hk" = ".config/hk";
     ".config/zellij" = ".config/zellij";
-    ".config/zsh" = ".config/zsh";
     ".zprezto-contrib" = ".zprezto-contrib";
     "home/agents" = "agents";
   };
@@ -67,28 +66,18 @@ let
     source = "${dotfilesDir}/${source}";
   }) profileLinkMap;
 
-  skillsTargets =
-    manifest.skillsTargets.base
-    ++ (manifest.skillsTargets.${profile} or [ ]);
+  skillsTargets = manifest.skillsTargets.base ++ (manifest.skillsTargets.${profile} or [ ]);
 
   skillsLinks = lib.concatMap (
     targetDir:
-    map (
-      skillFile:
-      {
-        target = "${targetDir}/${skillFile}";
-        source = "${skillsDir}/${skillFile}";
-      }
-    ) manifest.skills
+    map (skillFile: {
+      target = "${targetDir}/${skillFile}";
+      source = "${skillsDir}/${skillFile}";
+    }) manifest.skills
   ) skillsTargets;
 
   allLinks =
-    symlinkEachLinks
-    ++ baseLinks
-    ++ dirLinks
-    ++ externalDirLinks
-    ++ profileLinks
-    ++ skillsLinks;
+    symlinkEachLinks ++ baseLinks ++ dirLinks ++ externalDirLinks ++ profileLinks ++ skillsLinks;
 
   templateFiles = lib.mapAttrsToList (source: target: {
     inherit target;
@@ -100,13 +89,13 @@ let
   # Merges mutate app-owned files in place; render a small idempotent script.
   mergeSets =
     format:
-    (manifest.merges.${format} or { })
-    // ((manifest.profileMerges.${profile} or { }).${format} or { });
-  mergeEntries = format: lib.mapAttrsToList (source: target: {
-    inherit format source target;
-  }) (mergeSets format);
-  allMerges =
-    mergeEntries "json" ++ mergeEntries "yaml" ++ mergeEntries "toml";
+    (manifest.merges.${format} or { }) // ((manifest.profileMerges.${profile} or { }).${format} or { });
+  mergeEntries =
+    format:
+    lib.mapAttrsToList (source: target: {
+      inherit format source target;
+    }) (mergeSets format);
+  allMerges = mergeEntries "json" ++ mergeEntries "yaml" ++ mergeEntries "toml";
 
   mergeScript = pkgs.writeShellScript "merge-dotfiles-${profile}" ''
     set -euo pipefail
@@ -164,26 +153,29 @@ let
     }
 
     ${lib.concatStringsSep "\n" (
-      map (
-        entry:
-        "merge_${entry.format} \"$home/${entry.target}\" \"$repo/${entry.source}\""
-      ) allMerges
+      map (entry: "merge_${entry.format} \"$home/${entry.target}\" \"$repo/${entry.source}\"") allMerges
     )}
   '';
 in
 {
   home.file = lib.mkMerge [
     (lib.listToAttrs (
-      map (link: lib.nameValuePair link.target {
-        source = config.lib.file.mkOutOfStoreSymlink link.source;
-        force = true;
-      }) allLinks
+      map (
+        link:
+        lib.nameValuePair link.target {
+          source = config.lib.file.mkOutOfStoreSymlink link.source;
+          force = true;
+        }
+      ) allLinks
     ))
     (lib.listToAttrs (
-      map (file: lib.nameValuePair file.target {
-        text = file.content;
-        force = true;
-      }) templateFiles
+      map (
+        file:
+        lib.nameValuePair file.target {
+          text = file.content;
+          force = true;
+        }
+      ) templateFiles
     ))
   ];
 

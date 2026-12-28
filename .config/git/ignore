@@ -1,5 +1,7 @@
 .DS_Store
 .scratch
+.env.local
+.direnv/
 **/.claude/settings.local.json
 **/.claude/worktrees
 
