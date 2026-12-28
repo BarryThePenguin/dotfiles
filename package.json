@@ -13,7 +13,7 @@
 		"@btp/doist-mcp": "1.1.0",
 		"@btp/file-size-cli": "1.0.0",
 		"@btp/hub": "1.1.2",
-		"@btp/repo-setup": "2.9.2",
+		"@btp/repo-setup": "2.9.4",
 		"@btp/issue-tools-claude": "1.2.2",
 		"@btp/jev": "1.0.1",
 		"@btp/mq-cli": "1.0.1",
