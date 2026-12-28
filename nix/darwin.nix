@@ -1,5 +1,11 @@
 # nix-darwin system state shared by the home and work profiles.
-{ config, lib, pkgs, profile, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  profile,
+  ...
+}:
 let
   homebrew = import ./homebrew.nix { };
   profileBrew = if profile == "home" then homebrew.home else homebrew.work;
@@ -12,6 +18,12 @@ let
     shellCompletions.enable = false;
     customSettings = {
       auto-optimise-store = true;
+      # Determinate Nix 3.23+ emits OTLP traces. The local launchd collector
+      # forwards them to the homelab gateway; CLI invocations already inherit
+      # OTEL_EXPORTER_OTLP_ENDPOINT from nix/home.nix, but the daemon does not
+      # inherit shell environment and needs its own configuration.
+      otlp = true;
+      otlp-endpoint = "http://127.0.0.1:4318";
     };
     determinateNixd.garbageCollector.strategy = "automatic";
   };
