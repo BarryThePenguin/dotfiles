@@ -9,7 +9,26 @@
 }:
 let
   packages = import ./packages.nix { inherit pkgs; };
+
+  # Minimal PATH for agent shells: declared tool owners only, no interactive
+  # shell or editor injection.
+  agentPath = lib.concatStringsSep ":" [
+    "${config.home.profileDirectory}/bin"
+    "/run/current-system/sw/bin"
+    "/nix/var/nix/profiles/default/bin"
+    "/opt/homebrew/bin"
+    "${config.home.homeDirectory}/.local/bin"
+    "${config.home.homeDirectory}/.local/share/npm-global/node_modules/.bin"
+    "${config.home.homeDirectory}/.local/share/dotnet-tools"
+    "${config.home.homeDirectory}/src/btp/dotfiles/scripts"
+    "/usr/bin"
+    "/bin"
+    "/usr/sbin"
+    "/sbin"
+  ];
+
   baseEnv = {
+    BTP_AGENT_PATH = agentPath;
     EDITOR = "code";
     # Package-manager pins (package.json + Renovate) own opencode's version.
     OPENCODE_DISABLE_AUTOUPDATE = "true";
