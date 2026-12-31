@@ -18,6 +18,13 @@ The `shell` tool runs zsh, which does not word-split unquoted variables: in
 multi-step logic in a script with a `#!/usr/bin/env bash` shebang and run that,
 or wrap the loop in `bash -c '...'`; at minimum quote and loop over an array.
 
+Agent shells start with the slim machine PATH; a repo's toolchain comes from
+its flake devShell. Target another project with the shell tool's `workdir`
+(or start a subagent in that project) instead of `cd repo && …`. When working
+from `home`, do not start work in the planning root and change directories
+into a project. If a repo tool is missing, check that `workdir` points inside
+that repo; a custom or modified `.envrc` still needs `direnv allow`.
+
 ## Git working tree
 
 Repos may already contain unrelated unstaged or pre-staged changes (including
