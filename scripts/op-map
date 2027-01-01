@@ -1,7 +1,7 @@
 # Secret name <TAB> 1Password reference. Read by with-secrets for live op reads
 # and by refresh-secrets to build the committed SOPS/age caches and materialise
 # native credential files (~/.npmrc, ~/.config/issue-tools/credentials.json,
-# ~/.pi/agent/auth.json).
+# ~/.config/ci/woodpecker-token, ~/.pi/agent/auth.json).
 # Names, items and fields only: values live in 1Password, in the encrypted
 # caches and in generated 0600 files.
 GITHUB_TOKEN	op://Jonno/GitHub Readonly Personal Access Token/token
@@ -9,6 +9,7 @@ TODOIST_API_TOKEN	op://Jonno/Todoist API token/password
 NOGON__APP__ACCESS_TOKEN	op://Jonno/Nogon App Access Token/password
 FORGEJO_NPM_TOKEN	op://Jonno/Forgejo btp npm registry dev/token
 FORGEJO_TOKEN	op://Jonno/Forgejo Personal Access Token/token
+WOODPECKER_CI_READER_TOKEN	op://Jonno/Woodpecker CI Reader/token
 OPENCODE_API_KEY	op://Jonno/OpenCode Go API Key/token
 OTEL_CF_ACCESS_CLIENT_ID	op://Jonno/OpenTelemetry Ingest/username
 OTEL_CF_ACCESS_CLIENT_SECRET	op://Jonno/OpenTelemetry Ingest/credential

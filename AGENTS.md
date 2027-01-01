@@ -82,8 +82,9 @@ home/zsh/         shell fragments rendered into the Home Manager zsh config
   remains in this checkout, the machine home or the planning `home` checkout,
   that the declared Nix, Homebrew and npm state resolves, and that generated
   native credential files (`~/.npmrc`,
-  `~/.config/issue-tools/credentials.json` and `~/.pi/agent/auth.json`) exist
-  with mode 0600 without comparing their values.
+  `~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token`
+  and `~/.pi/agent/auth.json`) exist with mode 0600 without comparing their
+  values.
 
 ## Operational commands
 
@@ -115,7 +116,9 @@ name and its 1Password item/field reference.
   `secrets/life.env.sops` (`--profile life`), `~/.wakatime.cfg` from
   `secrets/wakatime.cfg.sops`, the user-level npm configuration `~/.npmrc`
   with the literal read-only `FORGEJO_NPM_TOKEN` (no environment interpolation
-  and no publish credential), issue-tools' per-host Forgejo credentials
+  and no publish credential), the read-only Woodpecker CI reader token
+  `${XDG_CONFIG_HOME:-$HOME/.config}/ci/woodpecker-token` from
+  `WOODPECKER_CI_READER_TOKEN`, issue-tools' per-host Forgejo credentials
   `~/.config/issue-tools/credentials.json` mapping `code.jonno.dev` to
   `FORGEJO_TOKEN`, and pi's provider auth `~/.pi/agent/auth.json` with
   `opencode-go` and `opencode` API-key entries from `OPENCODE_API_KEY`

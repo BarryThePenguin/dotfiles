@@ -97,6 +97,10 @@ chmod 700 "$home/.pi/agent"
 printf '{"opencode-go":{"type":"api_key","key":"fixture-pi-token"},"opencode":{"type":"api_key","key":"fixture-pi-token"}}\n' \
   >"$home/.pi/agent/auth.json"
 chmod 600 "$home/.pi/agent/auth.json"
+mkdir -p "$home/.config/ci"
+chmod 700 "$home/.config/ci"
+printf 'fixture-ci-reader-token\n' >"$home/.config/ci/woodpecker-token"
+chmod 600 "$home/.config/ci/woodpecker-token"
 
 cat >"$npm/node_modules/@btp/hub/package.json" <<'EOF'
 {
@@ -252,6 +256,20 @@ expect_fail "issue-tools credentials mode drift" "expected 0600"
 chmod 600 "$creds"
 printf '{"code.jonno.dev":"fixture-forge-token"}\n' >"$creds"
 chmod 600 "$creds"
+
+ci_token="$home/.config/ci/woodpecker-token"
+rm -f "$ci_token"
+run --
+expect_fail "missing ci token file" "generated native credential missing"
+printf 'other-ci-reader-token\n' >"$ci_token"
+chmod 600 "$ci_token"
+run --
+expect_pass "ci token content is not compared"
+chmod 644 "$ci_token"
+run --
+expect_fail "ci token mode drift" "expected 0600"
+printf 'fixture-ci-reader-token\n' >"$ci_token"
+chmod 600 "$ci_token"
 
 pi_auth="$home/.pi/agent/auth.json"
 rm -f "$pi_auth"

@@ -37,8 +37,9 @@ bare against their own harness-managed state and get no generated file.
   names only, never values.
 - Rotation: update the item in 1Password, then run `just refresh-secrets`.
 - Verification: `just verify-machine` checks that `~/.npmrc`,
-  `~/.config/issue-tools/credentials.json` and `~/.pi/agent/auth.json` exist
-  with mode `0600`, without reading or comparing their values.
+  `~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token` and
+  `~/.pi/agent/auth.json` exist with mode `0600`, without reading or comparing
+  their values.
 - Hermetic tests: `scripts/refresh-secrets.test.sh` and
   `scripts/verify-machine.test.sh` cover generation, merging, failure
   preservation, modes, names-only output and existence/mode verification.

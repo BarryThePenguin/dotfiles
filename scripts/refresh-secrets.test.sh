@@ -23,6 +23,7 @@ TODOIST_API_TOKEN	op://Vault/Todoist/token
 NOGON__APP__ACCESS_TOKEN	op://Vault/Nogon/token
 FORGEJO_NPM_TOKEN	op://Vault/Forgejo npm read/token
 FORGEJO_TOKEN	op://Vault/Forgejo/token
+WOODPECKER_CI_READER_TOKEN	op://Vault/Woodpecker CI Reader/token
 OPENCODE_API_KEY	op://Vault/OpenCode/token
 OTEL_CF_ACCESS_CLIENT_ID	op://Vault/OTLP/username
 OTEL_CF_ACCESS_CLIENT_SECRET	op://Vault/OTLP/credential
@@ -57,6 +58,12 @@ case "$2" in
       empty) ;;
       newline) printf 'line1\nline2' ;;
       *) printf 'forgejo-live-secret' ;;
+    esac ;;
+  "op://Vault/Woodpecker CI Reader/token")
+    case "${WOODPECKER_VALUE:-ok}" in
+      empty) ;;
+      newline) printf 'line1\nline2' ;;
+      *) printf 'woodpecker-reader-live-token' ;;
     esac ;;
   "op://Vault/OpenCode/token")
     case "${OPENCODE_VALUE:-ok}" in
@@ -136,13 +143,16 @@ home_clean() { # home_clean <name> : only the materialised files remain
   t "$1: no temp files in credentials dir" "" "$left"
   pil="$(find "$HOME/.pi/agent" -mindepth 1 -name '.*' -print 2>/dev/null)"
   t "$1: no temp files in pi auth dir" "" "$pil"
+  cil="$(find "$HOME/.config/ci" -mindepth 1 -name '.*' -print 2>/dev/null)"
+  t "$1: no temp files in ci token dir" "" "$cil"
 }
 no_values_leaked() { # no_values_leaked <name>
   local v leaked=0
   for v in npm-live-read-token-9f3a wakatime-secret-value \
     github-live-secret todoist-live-secret nogon-live-secret \
-    forgejo-live-secret opencode-live-secret otel-id-live-secret \
-    otel-secret-live-secret cf-account-live-id cf-hub-live-secret; do
+    forgejo-live-secret woodpecker-reader-live-token opencode-live-secret \
+    otel-id-live-secret otel-secret-live-secret cf-account-live-id \
+    cf-hub-live-secret; do
     if grep -qF -- "$v" <<<"$ALL"; then
       printf '  FAIL  %s: leaked [%s]\n' "$1" "$v"
       fail=1
@@ -182,6 +192,16 @@ t "issue-tools credentials are keyed by forge host" \
 out_has "materialised ~/.config/issue-tools/credentials.json: FORGEJO_TOKEN" \
   "output names issue-tools credentials file and secret"
 
+ci_token="$HOME/.config/ci/woodpecker-token"
+if [ -f "$ci_token" ]; then ok "ci token file exists"; else
+  printf '  FAIL  ci token file exists\n'; fail=1; fi
+t "ci token dir mode is 700" 700 "$(mode_of "$HOME/.config/ci")"
+t "ci token file mode is 600" 600 "$(mode_of "$ci_token")"
+t "ci token file is the literal reader token" woodpecker-reader-live-token \
+  "$(cat "$ci_token")"
+out_has "materialised ~/.config/ci/woodpecker-token: WOODPECKER_CI_READER_TOKEN" \
+  "output names ci token file and secret"
+
 pi_auth="$HOME/.pi/agent/auth.json"
 if [ -f "$pi_auth" ]; then ok "pi auth file exists"; else
   printf '  FAIL  pi auth file exists\n'; fail=1; fi
@@ -210,6 +230,17 @@ t "~/.wakatime.cfg materialised from cache" \
 tmp_left="$(ls -A "$TMP/tmp")"
 t "TMPDIR empty after refresh" "" "$tmp_left"
 home_clean "no temp files left in HOME"
+
+# --- XDG_CONFIG_HOME selects the generated ci token path --------------------
+xdg="$TMP/xdg"
+run XDG_CONFIG_HOME="$xdg" --
+t "refresh with XDG_CONFIG_HOME exits zero" 0 "$RC"
+t "ci token follows XDG_CONFIG_HOME" woodpecker-reader-live-token \
+  "$(cat "$xdg/ci/woodpecker-token")"
+t "ci token under XDG_CONFIG_HOME mode is 600" 600 \
+  "$(mode_of "$xdg/ci/woodpecker-token")"
+out_has "materialised $xdg/ci/woodpecker-token: WOODPECKER_CI_READER_TOKEN" \
+  "output names the XDG ci token path and secret"
 
 # --- atomic failure: prior ~/.npmrc bytes and mode survive ------------------
 seed_npmrc() {
@@ -304,6 +335,41 @@ err_has "~/.config/issue-tools/credentials.json unchanged" \
 out_has "contains a newline" "newline forgejo token error names reason"
 no_values_leaked "newline forgejo token prints no secret values"
 home_clean "newline forgejo token leaves no temp files in HOME"
+
+# --- ci reader token: prior file bytes and mode survive failure -------------
+ci_token="$HOME/.config/ci/woodpecker-token"
+seed_ci_token() {
+  mkdir -p "$HOME/.config/ci"
+  chmod 700 "$HOME/.config/ci"
+  printf 'old-ci-reader-token\n' >"$ci_token"
+  chmod 600 "$ci_token"
+  cp "$ci_token" "$TMP/prior-ci-token"
+}
+ci_token_preserved() { # ci_token_preserved <name>
+  if cmp -s "$ci_token" "$TMP/prior-ci-token"; then
+    ok "$1: bytes unchanged"
+  else
+    printf '  FAIL  %s: prior ci token changed\n' "$1"; fail=1
+  fi
+  t "$1: mode still 600" 600 "$(mode_of "$ci_token")"
+}
+ci_failure() { # ci_failure <name> <env-pair>
+  seed_ci_token
+  run "$2" --
+  if [ "$RC" != 0 ]; then ok "$1 exits non-zero"; else
+    printf '  FAIL  %s exits non-zero: rc=0\n' "$1"; fail=1; fi
+  ci_token_preserved "$1"
+  err_has "WOODPECKER_CI_READER_TOKEN" "$1 error names secret"
+  err_has "~/.config/ci/woodpecker-token unchanged" "$1 error names file"
+  no_values_leaked "$1 prints no secret values"
+  home_clean "$1 leaves no temp files in HOME"
+}
+
+ci_failure "failed woodpecker op read" \
+  "OP_FAIL_REF=op://Vault/Woodpecker CI Reader/token"
+ci_failure "empty woodpecker token" "WOODPECKER_VALUE=empty"
+ci_failure "newline woodpecker token" "WOODPECKER_VALUE=newline"
+out_has "contains a newline" "newline woodpecker token error names reason"
 
 # --- pi auth: preserve unrelated harness entries, merge managed providers ---
 pi_auth="$HOME/.pi/agent/auth.json"
