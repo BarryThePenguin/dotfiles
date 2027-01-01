@@ -41,6 +41,17 @@ local linters = new Mapping<String, Step> {
         )
         check = "scripts/with-secrets.test.sh"
     }
+    // refresh-secrets materialises the SOPS caches, ~/.wakatime.cfg and native
+    // credential files such as ~/.npmrc. Its hermetic stub test guards literal
+    // generation, atomic failure, modes and names-only output.
+    ["refresh_secrets_test"] = new Step {
+        glob = List(
+            "scripts/refresh-secrets",
+            "scripts/refresh-secrets.test.sh",
+            "scripts/op-map"
+        )
+        check = "scripts/refresh-secrets.test.sh"
+    }
     // Format-check the machine flake and evaluate both darwin profiles.
     ["nixfmt"] = new Step {
         glob = List("flake.nix", "nix/*.nix")

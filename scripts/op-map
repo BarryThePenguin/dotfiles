@@ -1,6 +1,7 @@
 # Secret name <TAB> 1Password reference. Read by with-secrets for live op reads
-# and by refresh-secrets to build the committed SOPS/age caches. Names, items
-# and fields only: values live in 1Password and in the encrypted caches.
+# and by refresh-secrets to build the committed SOPS/age caches and materialise
+# native credential files (~/.npmrc). Names, items and fields only: values live
+# in 1Password, in the encrypted caches and in generated 0600 files.
 GITHUB_TOKEN	op://Jonno/GitHub Readonly Personal Access Token/token
 TODOIST_API_TOKEN	op://Jonno/Todoist API token/password
 NOGON__APP__ACCESS_TOKEN	op://Jonno/Nogon App Access Token/password

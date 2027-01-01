@@ -85,6 +85,10 @@ cat >"$planning/README.md" <<'EOF'
 Planning surface; no legacy tool names here.
 EOF
 
+printf '//code.jonno.dev/api/packages/btp/npm/:_authToken=fixture-read-token\n' \
+  >"$home/.npmrc"
+chmod 600 "$home/.npmrc"
+
 cat >"$npm/node_modules/@btp/hub/package.json" <<'EOF'
 {
   "name": "@btp/hub",
@@ -210,6 +214,19 @@ mv "$tmp/planning-config.bak" "$planning/config.toml"
 
 run --
 expect_pass "planning config mise=false is allowed"
+
+rm -f "$home/.npmrc"
+run --
+expect_fail "missing native npm configuration" "generated native credential missing"
+printf '//code.jonno.dev/api/packages/btp/npm/:_authToken=other-token\n' >"$home/.npmrc"
+chmod 600 "$home/.npmrc"
+run --
+expect_pass "native credential content is not compared"
+
+chmod 644 "$home/.npmrc"
+run --
+expect_fail "native npm configuration mode drift" "expected 0600"
+chmod 600 "$home/.npmrc"
 
 mkdir -p "$home/.config/mise"
 run --

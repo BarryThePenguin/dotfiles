@@ -239,6 +239,20 @@ else
   fi
 fi
 
+# --- positive: generated native credential files exist with 0600 modes -------
+# Check only existence and mode; never read or compare credential values.
+file_mode() { # file_mode <path>
+  stat -c '%a' "$1" 2>/dev/null || stat -f '%Lp' "$1" 2>/dev/null
+}
+native_credential_files=("$home_dir/.npmrc")
+for path in "${native_credential_files[@]}"; do
+  if [ ! -f "$path" ]; then
+    problem "generated native credential missing: $path (run scripts/refresh-secrets)"
+  elif [ "$(file_mode "$path")" != 600 ]; then
+    problem "generated native credential mode is $(file_mode "$path"), expected 0600: $path"
+  fi
+done
+
 if [ "$fail" -ne 0 ]; then
   printf 'verify-machine: FAIL\n' >&2
   exit 1

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Install the pinned global npm CLIs from package.json/package-lock.json into a
 # deterministic user prefix so launchd can address the bins directly. The Nix
-# node/npm own the runner; with-secrets supplies the Forgejo npm token for the
-# @btp packages without letting it reach the terminal or a committed file.
+# node/npm own the runner; normal installs read the generated ~/.npmrc, while
+# bootstrap still supplies the Forgejo npm token through with-secrets in a
+# private temp npmrc so a fresh machine can install before refresh-secrets runs.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

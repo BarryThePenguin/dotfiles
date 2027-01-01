@@ -30,7 +30,7 @@ browse-extension *args:
 browse-pair *args:
     @browse pair {{args}}
 
-# Refresh the committed SOPS/age caches from 1Password.
+# Refresh the SOPS/age caches and native credential files from 1Password.
 refresh-secrets:
     @scripts/refresh-secrets
 

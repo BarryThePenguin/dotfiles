@@ -80,7 +80,9 @@ home/zsh/         shell fragments rendered into the Home Manager zsh config
 - `just verify-machine` checks that no legacy tool-manager configuration,
   binary, shim directory, active shell/script reference or launchd reference
   remains in this checkout, the machine home or the planning `home` checkout,
-  and that the declared Nix, Homebrew and npm state resolves.
+  that the declared Nix, Homebrew and npm state resolves, and that generated
+  native credential files (currently `~/.npmrc`) exist with mode 0600 without
+  comparing their values.
 
 ## Operational commands
 
@@ -106,12 +108,16 @@ name and its 1Password item/field reference.
   locked or offline; `--as-file` materialises a private `600` temp file under
   `$TMPDIR` and cleans it up on exit. Any secret that resolves from neither
   source fails loudly and the command never runs.
-- `scripts/refresh-secrets` materialises the caches from 1Password via `op`
-  and prints only names: `secrets/dotfiles.env.sops` (`--profile dotfiles`),
-  the sibling life checkout's `secrets/life.env.sops` (`--profile life`), and
-  `~/.wakatime.cfg` from `secrets/wakatime.cfg.sops`. Set `LIFE_REPO` to
-  override the sibling life checkout. A cache is written atomically only when
-  every one of its secrets resolves; otherwise it is left unchanged and the
+- `scripts/refresh-secrets` materialises the caches and native credential
+  files from 1Password via `op` and prints only names: `secrets/dotfiles.env.sops`
+  (`--profile dotfiles`), the sibling life checkout's
+  `secrets/life.env.sops` (`--profile life`), `~/.wakatime.cfg` from
+  `secrets/wakatime.cfg.sops`, and the user-level npm configuration
+  `~/.npmrc` with the literal read-only `FORGEJO_NPM_TOKEN` (no environment
+  interpolation and no publish credential). Set `LIFE_REPO` to override the
+  sibling life checkout. Each cache or generated file is written atomically
+  only when its secrets resolve; caches stay committed ciphertext and generated
+  native files are 0600. Otherwise the prior file is left unchanged and the
   command exits non-zero. `secrets/wakatime.cfg.sops` is a whole-file SOPS
   cache whose API key source is `op://Private/wakapi.jonno.dev API Key/credential`.
 - Caches are committed ciphertext (`.sops.yaml` sets the age recipient); never
@@ -121,9 +127,9 @@ name and its 1Password item/field reference.
   `Cloudflare Hub Token` (field `token`) in the Homelab vault so
   `refresh-secrets` can refresh the life cache; until then it leaves the life
   cache unchanged and exits non-zero naming the missing secret.
-- `scripts/with-secrets.test.sh` is the hermetic black-box test run by
-  `hk check --all` (`with_secrets_test`); `hk.pkl`'s shellcheck step lists the
-  extensionless scripts explicitly.
+- `scripts/with-secrets.test.sh` and `scripts/refresh-secrets.test.sh` are the
+  hermetic black-box tests run by `hk check --all`; `hk.pkl`'s shellcheck step
+  lists the extensionless scripts explicitly.
 - Accepted losses from the previous secret broker: its audit log, generic
   lease listing, secret scan command and MCP `request_secret` tool.
 
