@@ -30,6 +30,13 @@ local linters = new Mapping<String, Step> {
         glob = List("scripts/net-check", "scripts/net-check.test.sh")
         check = "scripts/net-check.test.sh"
     }
+    // retro-dump-session reads user messages from the OpenCode HTTP API. Its
+    // hermetic fixture test guards text/skills/files extraction and the legacy
+    // content fallback.
+    ["retro_dump_session_test"] = new Step {
+        glob = List("scripts/retro-dump-session", "scripts/retro-dump-session.test.sh")
+        check = "scripts/retro-dump-session.test.sh"
+    }
     // with-secrets resolves live/cached secrets. Its hermetic stub test guards
     // filtering, fallback, temp-file cleanup, profile separation and loud failure.
     ["with_secrets_test"] = new Step {

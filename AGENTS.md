@@ -181,7 +181,7 @@ lease listing, secret scan command and MCP `request_secret` tool.
 ## Verify
 
 `hk check --all` is the gate; its steps live in `hk.pkl` (prettier, shellcheck,
-the net-check, with-secrets and verify-machine hermetic tests, file-size).
+file-size, Nix format/eval, and the script hermetic tests).
 `just verify-machine` is the machine bootstrap verification command;
 `just dotfiles-audit` is the manifest drift check, and `just darwin-build home`
 proves the flake evaluates and builds without switching.
