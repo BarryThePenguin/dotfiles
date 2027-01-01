@@ -34,42 +34,51 @@ before committing; use `git commit --only <paths>` rather than `git add -A` or
 
 ## Secrets
 
-1Password is the single source of truth for secrets. `op read` resolves a live
-value, and the age key stays in the login keychain (`SOPS_AGE_KEY_CMD` in
-`.zshenv`; the keychain service name is a historical convention). Secret names
-and their 1Password references live in `scripts/op-map`.
+1Password is the single source of truth for secrets; secret names and their
+1Password references live in `scripts/op-map`, and the age key stays in the
+login keychain (`SOPS_AGE_KEY_CMD` in `.zshenv`; the keychain service name is
+a historical convention). Agents invoke ordinary tools and let each tool
+resolve its own credential:
 
-The shell does not inherit secrets. When a command needs a token or other
-credential, run it as
-`~/src/btp/dotfiles/scripts/with-secrets <NAME>... -- <cmd>`
-(or `with-secrets` on PATH in interactive shells; e.g.
-`with-secrets GITHUB_TOKEN -- gh …`). Commands that need no secret run bare.
+- `npm`/`pnpm` read the generated user-level `~/.npmrc`.
+- issue-tools resolves its Forgejo credential itself from
+  `${XDG_CONFIG_HOME:-$HOME/.config}/issue-tools/credentials.json`.
+- `ci status`, `ci wait` and `ci logs` use the generated read-only CI reader
+  token at `${XDG_CONFIG_HOME:-$HOME/.config}/ci/woodpecker-token`;
+  `ci trigger` is human-only and does not use that token.
+- `pi` reads its generated provider auth from `~/.pi/agent/auth.json`.
+- Third-party tools keep their native mechanisms: `gh` keychain, git
+  credential helper, kube exec plugin, and harness OAuth/keychain logins.
 
-`with-secrets` tries live `op read` first and falls back to committed
-SOPS/age caches when 1Password is locked or offline: the dotfiles cache by
-default, plus the life cache with `--profile life` or the work cache with
-`--profile work` (`--cache FILE` selects explicit caches; `--live` and
-`--cached` force a source). Only the named secrets enter the environment.
-`--as-file [VAR=]NAME` writes a secret to a private temporary file under
-`$TMPDIR`, exports its path as `VAR` (default `NAME`), and removes it when the
-command exits, including on failure. If neither source resolves a named secret
-the wrapper exits non-zero naming the secret and never runs the command.
+No secret values belong in an agent shell or harness environment, or in any
+command's environment passed to package lifecycle scripts. Estate-owned tools
+follow one resolution contract: a non-empty explicit environment override
+(for CI, hosted callers and tests — never the laptop agent default), then the
+generated native file, then a clear error naming `refresh-secrets`.
 
-Refresh the caches from 1Password with
-`~/src/btp/dotfiles/scripts/refresh-secrets`; it prints only names and also
-materialises `~/.wakatime.cfg` from `secrets/wakatime.cfg.sops`. Caches are
-ciphertext: never commit plaintext. `~/.npmrc` interpolates
-`FORGEJO_NPM_TOKEN`, so run npm as
-`with-secrets FORGEJO_NPM_TOKEN -- npm …`.
+`just refresh-secrets` (in `~/src/btp/dotfiles`) is the only writer of the
+generated native files. It writes atomically as 0600 files, prints names only,
+leaves the prior file unchanged when any required secret fails to resolve, and
+keeps generated files outside git and the Nix store. Run it explicitly on a
+new machine and after rotation: update the 1Password item, then run
+`just refresh-secrets`. `just verify-machine` checks that `~/.npmrc`,
+`~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token`
+and `~/.pi/agent/auth.json` exist with mode 0600 without reading or comparing
+their values.
 
-Remote MCP servers that read `NOGON__APP__ACCESS_TOKEN` from the environment
-(the nogon server in opencode, pi, codex and `.mcp.json`) need their client
-launched through `with-secrets NOGON__APP__ACCESS_TOKEN -- <client>`; the local
-doist server already runs through the wrapper.
+This model is least-privilege by default, not an OS boundary or containment:
+same-UID agents can reach anything the human can if they go looking. Harness
+permission rules and keychain prompts are accident reduction.
 
-Accepted losses from the previous secret broker: its audit log, generic lease
-listing, secret scan command and MCP `request_secret` tool. No replacement is
-provided; use 1Password directly for those needs.
+SOPS and `with-secrets` remain internal plumbing for launchd, GitOps/at-rest
+cluster files, offline caches and existing scripts. They are not a runtime
+credential resolver for agents: do not wrap everyday commands in them, extend
+them to new agent tools, or teach them in agent workflows.
+
+Harness credential matrix and evidence:
+`~/src/btp/dotfiles/docs/agents/harness-credentials.md` (OpenCode, Claude Code
+and Codex are harness-managed; `pi` gets a generated file; MCP configs are not
+generated).
 
 ## Machine state
 

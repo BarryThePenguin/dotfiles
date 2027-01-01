@@ -55,7 +55,8 @@ home/zsh/         shell fragments rendered into the Home Manager zsh config
   `just dotfiles-audit` (`scripts/dotfiles-audit`) so the drift check stays
   clean. The old `symlink-each`/`template`/`merge` modes are preserved.
 - launchd agents live in `nix/darwin.nix` (`launchd.user.agents`) and run
-  declared binaries plus `scripts/with-secrets` — no shim directory.
+  declared binaries plus `scripts/with-secrets` (internal plumbing) — no shim
+  directory.
 - `docs/adr/0001-adopt-nix-darwin.md` records the daemon-ownership decision,
   the Homebrew reconciliation and the measured nixpkgs availability table;
   `docs/adr/0002-machine-tool-ownership.md` records the final tool ownership.
@@ -65,10 +66,12 @@ home/zsh/         shell fragments rendered into the Home Manager zsh config
 - `package.json` + `package-lock.json` pin the global npm CLIs, including the
   internal `@btp/*` packages. `scripts/install-npm-tools` installs them with the
   Nix npm into `~/.local/share/npm-global` (bins in
-  `~/.local/share/npm-global/node_modules/.bin`), obtaining
-  `FORGEJO_NPM_TOKEN` through `scripts/with-secrets` and never writing it to a
-  file or output. Renovate updates the manifest through the shared
-  `local>btp/renovate-config` preset.
+  `~/.local/share/npm-global/node_modules/.bin`). Normal npm/pnpm use reads the
+  generated `~/.npmrc`; the bootstrap install script still obtains
+  `FORGEJO_NPM_TOKEN` through internal `scripts/with-secrets` in a private
+  npmrc and never writes it to a tracked file or output, so a fresh machine can
+  install before `just refresh-secrets` runs. Renovate updates the manifest
+  through the shared `local>btp/renovate-config` preset.
 - `.config/dotnet-tools.json` pins the .NET tools (`dotnet-ef`, `aspire`);
   `scripts/install-dotnet-tools` installs them into
   `~/.local/share/dotnet-tools`. Renovate updates the bare versions, and the
@@ -100,41 +103,56 @@ Run
 ## Secrets
 
 1Password is the single source of truth. `op` resolves live values and the age
-key stays in the login keychain (`SOPS_AGE_KEY_CMD` in `home/zsh/env.zsh`; the keychain
-service name is a historical convention). `scripts/op-map` lists each secret
-name and its 1Password item/field reference.
+key stays in the login keychain (`SOPS_AGE_KEY_CMD` in `home/zsh/env.zsh`; the
+keychain service name is a historical convention). `scripts/op-map` lists each
+secret name and its 1Password item/field reference.
 
-- `scripts/with-secrets [--profile dotfiles|life|work] [--cache FILE]... [--live|--cached] [--as-file [VAR=]NAME]... SECRET... -- CMD`
-  runs a command with only the named secrets in its environment. It reads
-  live with `op read` and falls back to the committed cache when 1Password is
-  locked or offline; `--as-file` materialises a private `600` temp file under
-  `$TMPDIR` and cleans it up on exit. Any secret that resolves from neither
-  source fails loudly and the command never runs.
-- `scripts/refresh-secrets` materialises the caches and native credential
-  files from 1Password via `op` and prints only names: `secrets/dotfiles.env.sops`
-  (`--profile dotfiles`), the sibling life checkout's
-  `secrets/life.env.sops` (`--profile life`), `~/.wakatime.cfg` from
-  `secrets/wakatime.cfg.sops`, the user-level npm configuration `~/.npmrc`
-  with the literal read-only `FORGEJO_NPM_TOKEN` (no environment interpolation
-  and no publish credential), the read-only Woodpecker CI reader token
-  `${XDG_CONFIG_HOME:-$HOME/.config}/ci/woodpecker-token` from
-  `WOODPECKER_CI_READER_TOKEN`, issue-tools' per-host Forgejo credentials
-  `~/.config/issue-tools/credentials.json` mapping `code.jonno.dev` to
-  `FORGEJO_TOKEN`, and pi's provider auth `~/.pi/agent/auth.json` with
-  `opencode-go` and `opencode` API-key entries from `OPENCODE_API_KEY`
-  (existing unrelated/OAuth entries preserved; malformed existing JSON fails
-  without changing the file). Set `LIFE_REPO` to override the sibling life
-  checkout. Each cache or generated file is written atomically only when its
-  secrets resolve; caches stay committed ciphertext and generated native files
-  are 0600. Otherwise the prior file is left unchanged and the command exits
-  non-zero. `secrets/wakatime.cfg.sops` is a whole-file SOPS cache whose API key
-  source is `op://Private/wakapi.jonno.dev API Key/credential`.
-- Harness credential matrix and evidence: `docs/agents/harness-credentials.md`.
-  Only pi takes a 1Password-originated credential in a file-backed store;
-  OpenCode (V2 database/OAuth), Claude Code (OAuth/keychain) and Codex
-  (harness login) are harness-managed and get no generated credential file.
-  MCP configs are not generated: local stdio servers use `scripts/with-secrets`
-  and remote servers use harness OAuth or an existing placeholder reference.
+### Credential model
+
+Agents run ordinary tools and each consumer resolves its own credential.
+Estate-owned tools use one contract: a non-empty explicit environment override
+(for CI, hosted callers and tests — never the laptop agent default), then the
+generated native file, then a clear error naming `refresh-secrets`.
+Third-party tools keep their native mechanisms (`gh` keychain, git credential
+helper, kube exec plugin, npm user config, harness OAuth/keychain). No secret
+values belong in agent shells, harness environments or lifecycle scripts. This
+is least-privilege by default, not an OS boundary or containment: same-UID
+agents can reach anything the human can if they look, and harness permission
+rules or keychain prompts are accident reduction.
+
+- `scripts/refresh-secrets` is the only writer of generated native files. Run
+  it explicitly with `just refresh-secrets` on a new machine and after
+  rotation: update the 1Password item, then rerun. It materialises:
+  - `~/.npmrc` with the literal read-only `FORGEJO_NPM_TOKEN` (no environment
+    interpolation and no publish credential);
+  - `${XDG_CONFIG_HOME:-$HOME/.config}/ci/woodpecker-token` for the read-only
+    CI reader identity from `WOODPECKER_CI_READER_TOKEN`;
+  - `~/.config/issue-tools/credentials.json` keyed by forge host, mapping
+    `code.jonno.dev` to `FORGEJO_TOKEN`;
+  - `~/.pi/agent/auth.json`, merging `opencode-go` and `opencode` API-key
+    entries from `OPENCODE_API_KEY` while preserving unrelated/OAuth entries
+    (malformed existing JSON fails without changing the file).
+- Generated native files are written atomically only when every secret they
+  need resolves; outputs stay 0600, live outside git and the Nix store, and
+  names only are printed. Failure leaves the prior file unchanged and exits
+  non-zero. `scripts/refresh-secrets` also refreshes the committed ciphertext
+  caches `secrets/dotfiles.env.sops` (`--profile dotfiles`), the sibling life
+  checkout's `secrets/life.env.sops` (`--profile life`; `LIFE_REPO` overrides
+  the sibling path) and `~/.wakatime.cfg` from `secrets/wakatime.cfg.sops`
+  whose API key source is `op://Private/wakapi.jonno.dev API Key/credential`.
+- `just verify-machine` checks that `~/.npmrc`,
+  `~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token`
+  and `~/.pi/agent/auth.json` exist with mode 0600 without reading or
+  comparing their values.
+- Harness credential matrix and evidence:
+  `docs/agents/harness-credentials.md`. Only pi takes a 1Password-originated
+  credential in a file-backed store; OpenCode (V2 database/OAuth), Claude Code
+  (OAuth/keychain) and Codex (harness login) are harness-managed and get no
+  generated credential file.
+- MCP configs are not generated. Local stdio servers launch through
+  `scripts/with-secrets` (internal plumbing; no secret is stored in the repo
+  or Nix configuration) and remote servers use harness OAuth or an existing
+  placeholder reference.
 - Caches are committed ciphertext (`.sops.yaml` sets the age recipient); never
   commit plaintext or gitignore the caches.
 - Known refresh gap: 1Password has no item for `CLOUDFLARE_HUB_TOKEN` yet (its
@@ -142,11 +160,28 @@ name and its 1Password item/field reference.
   `Cloudflare Hub Token` (field `token`) in the Homelab vault so
   `refresh-secrets` can refresh the life cache; until then it leaves the life
   cache unchanged and exits non-zero naming the missing secret.
-- `scripts/with-secrets.test.sh` and `scripts/refresh-secrets.test.sh` are the
-  hermetic black-box tests run by `hk check --all`; `hk.pkl`'s shellcheck step
-  lists the extensionless scripts explicitly.
-- Accepted losses from the previous secret broker: its audit log, generic
-  lease listing, secret scan command and MCP `request_secret` tool.
+
+### Internal plumbing (not an agent workflow)
+
+`scripts/with-secrets [--profile dotfiles|life|work] [--cache FILE]... [--live|--cached] [--as-file [VAR=]NAME]... SECRET... -- CMD`
+and the committed SOPS/age caches remain internal plumbing for launchd,
+GitOps/at-rest cluster files, offline caches and existing scripts. They are
+not a runtime credential resolver for agents: do not wrap everyday commands
+in `with-secrets`, extend it to new agent tools, or teach it in agent
+workflows. `with-secrets` reads the named secrets live with `op read` and
+falls back to the committed cache when 1Password is locked or offline; only
+the named secrets enter the environment. `--profile` selects the cache,
+`--cache FILE` selects explicit caches, `--live`/`--cached` force a source,
+and `--as-file` materialises a private `600` temp file under `$TMPDIR` and
+cleans it up on exit. Any secret that resolves from neither source fails
+loudly and the command never runs.
+
+`scripts/with-secrets.test.sh` and `scripts/refresh-secrets.test.sh` are the
+hermetic black-box tests run by `hk check --all`; `hk.pkl`'s shellcheck step
+lists the extensionless scripts explicitly.
+
+Accepted losses from the previous secret broker: its audit log, generic
+lease listing, secret scan command and MCP `request_secret` tool.
 
 ## Verify
 

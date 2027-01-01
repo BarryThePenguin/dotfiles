@@ -2,9 +2,24 @@
 
 Which agent harness credentials originate in 1Password, which native
 file-backed locations accept them, and how generated state is verified.
-`scripts/refresh-secrets` is the only writer of generated credentials.
-Harness-managed OAuth tokens and keychain logins are never touched. This is
-least-privilege by default, not an OS boundary against same-UID agents.
+`scripts/refresh-secrets` (run as `just refresh-secrets` in dotfiles) is the
+only writer of generated credentials; harness-managed OAuth tokens and
+keychain logins are never touched.
+
+## Credential contract
+
+Estate-owned tools resolve a non-empty explicit environment override first
+(for CI, hosted callers and tests — never the laptop agent default), then their
+generated native file, then fail with a clear error naming `refresh-secrets`.
+Third-party tools keep their native mechanisms (`gh` keychain, git credential
+helper, kube exec plugin, npm user config, harness OAuth/keychain). Agents run
+ordinary commands and never wrap them in `with-secrets` or `op`; SOPS and
+`with-secrets` remain internal plumbing for launchd, GitOps/at-rest cluster
+files and offline caches, not a runtime resolver for agents.
+
+This model is least-privilege by default, not an OS boundary or containment:
+same-UID agents can reach anything the human can if they go looking. Harness
+permission rules and keychain prompts are accident reduction.
 
 ## Credential matrix
 
@@ -35,9 +50,22 @@ bare against their own harness-managed state and get no generated file.
   fails to resolve, is empty or contains a newline, or if the existing file is
   unreadable, invalid JSON or not a JSON object. Output names files and secret
   names only, never values.
-- Rotation: update the item in 1Password, then run `just refresh-secrets`.
+
+## Operator refresh and rotation
+
+- Run `just refresh-secrets` in dotfiles on a new machine and after changing a
+  1Password item: rotation is update the item in 1Password, then
+  `just refresh-secrets`.
+- Generated native files are written atomically as `0600` only when every
+  secret they need resolves; failure leaves the prior file unchanged and exits
+  non-zero. Output prints paths and secret names only, never values.
+- Generated files live outside git and the Nix store and persist after refresh,
+  so routine work keeps working while 1Password is locked.
+- Environment variables are explicit overrides only (CI, hosted callers and
+  tests); laptop agents rely on the generated native files.
 - Verification: `just verify-machine` checks that `~/.npmrc`,
-  `~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token` and
+  `${XDG_CONFIG_HOME:-$HOME/.config}/issue-tools/credentials.json`,
+  `${XDG_CONFIG_HOME:-$HOME/.config}/ci/woodpecker-token` and
   `~/.pi/agent/auth.json` exist with mode `0600`, without reading or comparing
   their values.
 - Hermetic tests: `scripts/refresh-secrets.test.sh` and
