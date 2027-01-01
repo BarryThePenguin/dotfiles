@@ -136,9 +136,9 @@ rules or keychain prompts are accident reduction.
   need resolves; outputs stay 0600, live outside git and the Nix store, and
   names only are printed. Failure leaves the prior file unchanged and exits
   non-zero. `scripts/refresh-secrets` also refreshes the committed ciphertext
-  caches `secrets/dotfiles.env.sops` (`--profile dotfiles`), the sibling life
-  checkout's `secrets/life.env.sops` (`--profile life`; `LIFE_REPO` overrides
-  the sibling path) and `~/.wakatime.cfg` from `secrets/wakatime.cfg.sops`
+  caches `secrets/dotfiles.env.sops`, the sibling life checkout's
+  `secrets/life.env.sops` (`LIFE_REPO` overrides the sibling path) and
+  `~/.wakatime.cfg` from `secrets/wakatime.cfg.sops`
   whose API key source is `op://Private/wakapi.jonno.dev API Key/credential`.
 - `just verify-machine` checks that `~/.npmrc`,
   `~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token`
@@ -163,18 +163,12 @@ rules or keychain prompts are accident reduction.
 
 ### Internal plumbing (not an agent workflow)
 
-`scripts/with-secrets [--profile dotfiles|life|work] [--cache FILE]... [--live|--cached] [--as-file [VAR=]NAME]... SECRET... -- CMD`
-and the committed SOPS/age caches remain internal plumbing for launchd,
-GitOps/at-rest cluster files, offline caches and existing scripts. They are
-not a runtime credential resolver for agents: do not wrap everyday commands
-in `with-secrets`, extend it to new agent tools, or teach it in agent
-workflows. `with-secrets` reads the named secrets live with `op read` and
-falls back to the committed cache when 1Password is locked or offline; only
-the named secrets enter the environment. `--profile` selects the cache,
-`--cache FILE` selects explicit caches, `--live`/`--cached` force a source,
-and `--as-file` materialises a private `600` temp file under `$TMPDIR` and
-cleans it up on exit. Any secret that resolves from neither source fails
-loudly and the command never runs.
+`scripts/with-secrets` and the committed SOPS/age caches remain internal
+plumbing for launchd, GitOps/at-rest cluster files, offline caches and
+existing scripts. They are not an agent workflow or a runtime credential
+resolver: do not wrap everyday commands in `with-secrets`, extend it to new
+agent tools, or teach it in agent workflows. Options and operator behaviour
+live in the script and its `--help`.
 
 `scripts/with-secrets.test.sh` and `scripts/refresh-secrets.test.sh` are the
 hermetic black-box tests run by `hk check --all`; `hk.pkl`'s shellcheck step

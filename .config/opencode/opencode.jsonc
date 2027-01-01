@@ -46,6 +46,8 @@
 			"effect": "ask",
 		},
 		{ "action": "shell", "resource": "*git credential fill*", "effect": "ask" },
+		{ "action": "read", "resource": "~/.config/woodpecker/*", "effect": "ask" },
+		{ "action": "shell", "resource": "*woodpecker-cli*", "effect": "ask" },
 		{
 			"action": "shell",
 			"resource": "*opencode/service*.json*",
