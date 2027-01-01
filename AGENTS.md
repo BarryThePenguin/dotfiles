@@ -17,7 +17,7 @@ work/             `work` profile files: ~/CLAUDE.md
 scripts/          executable helpers, each with a shebang
 justfile          task entry points (net, retro, skills, browse, nix audits)
 nix/              nix-darwin + home-manager modules, package lists, dotfile manifest
-docs/agents/      per-skill config (issue tracker, triage labels, domain docs)
+docs/agents/      per-skill config (issue tracker, triage labels, domain docs) and harness credential notes
 docs/adr/         machine-state decision records
 home/zsh/         shell fragments rendered into the Home Manager zsh config
 ```
@@ -81,9 +81,9 @@ home/zsh/         shell fragments rendered into the Home Manager zsh config
   binary, shim directory, active shell/script reference or launchd reference
   remains in this checkout, the machine home or the planning `home` checkout,
   that the declared Nix, Homebrew and npm state resolves, and that generated
-  native credential files (`~/.npmrc` and
-  `~/.config/issue-tools/credentials.json`) exist with mode 0600 without
-  comparing their values.
+  native credential files (`~/.npmrc`,
+  `~/.config/issue-tools/credentials.json` and `~/.pi/agent/auth.json`) exist
+  with mode 0600 without comparing their values.
 
 ## Operational commands
 
@@ -115,14 +115,23 @@ name and its 1Password item/field reference.
   `secrets/life.env.sops` (`--profile life`), `~/.wakatime.cfg` from
   `secrets/wakatime.cfg.sops`, the user-level npm configuration `~/.npmrc`
   with the literal read-only `FORGEJO_NPM_TOKEN` (no environment interpolation
-  and no publish credential), and issue-tools' per-host Forgejo credentials
+  and no publish credential), issue-tools' per-host Forgejo credentials
   `~/.config/issue-tools/credentials.json` mapping `code.jonno.dev` to
-  `FORGEJO_TOKEN`. Set `LIFE_REPO` to override the sibling life checkout. Each
-  cache or generated file is written atomically only when its secrets resolve;
-  caches stay committed ciphertext and generated native files are 0600.
-  Otherwise the prior file is left unchanged and the command exits non-zero.
-  `secrets/wakatime.cfg.sops` is a whole-file SOPS cache whose API key source
-  is `op://Private/wakapi.jonno.dev API Key/credential`.
+  `FORGEJO_TOKEN`, and pi's provider auth `~/.pi/agent/auth.json` with
+  `opencode-go` and `opencode` API-key entries from `OPENCODE_API_KEY`
+  (existing unrelated/OAuth entries preserved; malformed existing JSON fails
+  without changing the file). Set `LIFE_REPO` to override the sibling life
+  checkout. Each cache or generated file is written atomically only when its
+  secrets resolve; caches stay committed ciphertext and generated native files
+  are 0600. Otherwise the prior file is left unchanged and the command exits
+  non-zero. `secrets/wakatime.cfg.sops` is a whole-file SOPS cache whose API key
+  source is `op://Private/wakapi.jonno.dev API Key/credential`.
+- Harness credential matrix and evidence: `docs/agents/harness-credentials.md`.
+  Only pi takes a 1Password-originated credential in a file-backed store;
+  OpenCode (V2 database/OAuth), Claude Code (OAuth/keychain) and Codex
+  (harness login) are harness-managed and get no generated credential file.
+  MCP configs are not generated: local stdio servers use `scripts/with-secrets`
+  and remote servers use harness OAuth or an existing placeholder reference.
 - Caches are committed ciphertext (`.sops.yaml` sets the age recipient); never
   commit plaintext or gitignore the caches.
 - Known refresh gap: 1Password has no item for `CLOUDFLARE_HUB_TOKEN` yet (its

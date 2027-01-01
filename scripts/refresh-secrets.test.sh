@@ -58,7 +58,12 @@ case "$2" in
       newline) printf 'line1\nline2' ;;
       *) printf 'forgejo-live-secret' ;;
     esac ;;
-  "op://Vault/OpenCode/token") printf 'opencode-live-secret' ;;
+  "op://Vault/OpenCode/token")
+    case "${OPENCODE_VALUE:-ok}" in
+      empty) ;;
+      newline) printf 'line1\nline2' ;;
+      *) printf 'opencode-live-secret' ;;
+    esac ;;
   "op://Vault/OTLP/username") printf 'otel-id-live-secret' ;;
   "op://Vault/OTLP/credential") printf 'otel-secret-live-secret' ;;
   "op://Vault/Cloudflare Account/password") printf 'cf-account-live-id' ;;
@@ -125,10 +130,12 @@ err_has() { # err_has <needle> <name>
 mode_of() { stat -c '%a' "$1" 2>/dev/null || stat -f %Lp "$1" 2>/dev/null; }
 home_clean() { # home_clean <name> : only the materialised files remain
   got="$(find "$HOME" -mindepth 1 -maxdepth 1 \
-    ! -name .npmrc ! -name .wakatime.cfg ! -name .config -print)"
+    ! -name .npmrc ! -name .wakatime.cfg ! -name .config ! -name .pi -print)"
   t "$1" "" "$got"
   left="$(find "$HOME/.config/issue-tools" -mindepth 1 -name '.*' -print 2>/dev/null)"
   t "$1: no temp files in credentials dir" "" "$left"
+  pil="$(find "$HOME/.pi/agent" -mindepth 1 -name '.*' -print 2>/dev/null)"
+  t "$1: no temp files in pi auth dir" "" "$pil"
 }
 no_values_leaked() { # no_values_leaked <name>
   local v leaked=0
@@ -174,6 +181,23 @@ t "issue-tools credentials are keyed by forge host" \
   "$(cat "$expected_creds")" "$(cat "$creds")"
 out_has "materialised ~/.config/issue-tools/credentials.json: FORGEJO_TOKEN" \
   "output names issue-tools credentials file and secret"
+
+pi_auth="$HOME/.pi/agent/auth.json"
+if [ -f "$pi_auth" ]; then ok "pi auth file exists"; else
+  printf '  FAIL  pi auth file exists\n'; fail=1; fi
+t "pi auth file mode is 600" 600 "$(mode_of "$pi_auth")"
+t "pi auth dir mode is 700" 700 "$(mode_of "$HOME/.pi/agent")"
+t "pi auth opencode-go provider is api_key" api_key \
+  "$(jq -r '.["opencode-go"].type' "$pi_auth")"
+t "pi auth opencode-go key is the literal token" opencode-live-secret \
+  "$(jq -r '.["opencode-go"].key' "$pi_auth")"
+t "pi auth opencode provider is api_key" api_key \
+  "$(jq -r '.opencode.type' "$pi_auth")"
+t "pi auth opencode key is the literal token" opencode-live-secret \
+  "$(jq -r '.opencode.key' "$pi_auth")"
+lacks "$pi_auth" '${' "pi auth has no variable interpolation"
+out_has "materialised ~/.pi/agent/auth.json: OPENCODE_API_KEY" \
+  "output names pi auth file and secret"
 no_values_leaked "output prints no secret values"
 
 has "$ROOT/dotfiles/secrets/dotfiles.env.sops" "GITHUB_TOKEN=github-live-secret" \
@@ -280,6 +304,113 @@ err_has "~/.config/issue-tools/credentials.json unchanged" \
 out_has "contains a newline" "newline forgejo token error names reason"
 no_values_leaked "newline forgejo token prints no secret values"
 home_clean "newline forgejo token leaves no temp files in HOME"
+
+# --- pi auth: preserve unrelated harness entries, merge managed providers ---
+pi_auth="$HOME/.pi/agent/auth.json"
+seed_pi_auth() {
+  mkdir -p "$HOME/.pi/agent"
+  chmod 700 "$HOME/.pi/agent"
+  cat >"$pi_auth" <<'EOF'
+{
+  "anthropic": {
+    "type": "oauth",
+    "access": "existing-oauth-access",
+    "refresh": "existing-oauth-refresh",
+    "expires": 1770000000000
+  },
+  "opencode-go": {
+    "type": "api_key",
+    "key": "stale-opencode-key"
+  }
+}
+EOF
+  chmod 600 "$pi_auth"
+  cp "$pi_auth" "$TMP/prior-pi-auth"
+}
+pi_auth_preserved() { # pi_auth_preserved <name>
+  if cmp -s "$pi_auth" "$TMP/prior-pi-auth"; then
+    ok "$1: bytes unchanged"
+  else
+    printf '  FAIL  %s: prior pi auth changed\n' "$1"; fail=1
+  fi
+  t "$1: mode still 600" 600 "$(mode_of "$pi_auth")"
+}
+
+seed_pi_auth
+run --
+t "refresh with existing pi auth exits zero" 0 "$RC"
+t "existing oauth entry type preserved" oauth \
+  "$(jq -r '.anthropic.type' "$pi_auth")"
+t "existing oauth entry access preserved" existing-oauth-access \
+  "$(jq -r '.anthropic.access' "$pi_auth")"
+t "existing oauth entry refresh preserved" existing-oauth-refresh \
+  "$(jq -r '.anthropic.refresh' "$pi_auth")"
+t "existing oauth entry expiry preserved" 1770000000000 \
+  "$(jq -r '.anthropic.expires' "$pi_auth")"
+t "managed opencode-go key replaced" opencode-live-secret \
+  "$(jq -r '.["opencode-go"].key' "$pi_auth")"
+t "managed opencode entry added" opencode-live-secret \
+  "$(jq -r '.opencode.key' "$pi_auth")"
+lacks "$pi_auth" "stale-opencode-key" "stale managed key removed"
+t "merged pi auth mode is 600" 600 "$(mode_of "$pi_auth")"
+t "merged pi auth dir mode is 700" 700 "$(mode_of "$HOME/.pi/agent")"
+no_values_leaked "merged pi auth prints no secret values"
+
+seed_pi_auth
+run OP_FAIL_REF="op://Vault/OpenCode/token" --
+if [ "$RC" != 0 ]; then ok "failed opencode op read exits non-zero"; else
+  printf '  FAIL  failed opencode op read exits non-zero: rc=0\n'; fail=1; fi
+pi_auth_preserved "failed opencode op read"
+err_has "OPENCODE_API_KEY" "failed opencode op read error names secret"
+err_has "~/.pi/agent/auth.json unchanged" \
+  "failed opencode op read error names file"
+no_values_leaked "failed opencode op read prints no secret values"
+home_clean "failed opencode op read leaves no temp files in HOME"
+
+seed_pi_auth
+run OPENCODE_VALUE=empty --
+if [ "$RC" != 0 ]; then ok "empty opencode token exits non-zero"; else
+  printf '  FAIL  empty opencode token exits non-zero: rc=0\n'; fail=1; fi
+pi_auth_preserved "empty opencode token"
+err_has "OPENCODE_API_KEY" "empty opencode token error names secret"
+err_has "~/.pi/agent/auth.json unchanged" "empty opencode token error names file"
+no_values_leaked "empty opencode token prints no secret values"
+
+seed_pi_auth
+run OPENCODE_VALUE=newline --
+if [ "$RC" != 0 ]; then ok "newline opencode token exits non-zero"; else
+  printf '  FAIL  newline opencode token exits non-zero: rc=0\n'; fail=1; fi
+pi_auth_preserved "newline opencode token"
+err_has "OPENCODE_API_KEY" "newline opencode token error names secret"
+err_has "~/.pi/agent/auth.json unchanged" \
+  "newline opencode token error names file"
+out_has "contains a newline" "newline opencode token error names reason"
+no_values_leaked "newline opencode token prints no secret values"
+home_clean "newline opencode token leaves no temp files in HOME"
+
+printf '{"opencode-go":' >"$pi_auth"
+chmod 600 "$pi_auth"
+cp "$pi_auth" "$TMP/prior-pi-auth"
+run --
+if [ "$RC" != 0 ]; then ok "malformed existing pi auth exits non-zero"; else
+  printf '  FAIL  malformed existing pi auth exits non-zero: rc=0\n'; fail=1; fi
+pi_auth_preserved "malformed existing pi auth"
+err_has "~/.pi/agent/auth.json unchanged" \
+  "malformed existing pi auth error names file"
+no_values_leaked "malformed existing pi auth prints no secret values"
+home_clean "malformed existing pi auth leaves no temp files in HOME"
+
+printf '[]\n' >"$pi_auth"
+chmod 600 "$pi_auth"
+cp "$pi_auth" "$TMP/prior-pi-auth"
+run --
+if [ "$RC" != 0 ]; then ok "non-object existing pi auth exits non-zero"; else
+  printf '  FAIL  non-object existing pi auth exits non-zero: rc=0\n'; fail=1; fi
+pi_auth_preserved "non-object existing pi auth"
+err_has "~/.pi/agent/auth.json unchanged" \
+  "non-object existing pi auth error names file"
+no_values_leaked "non-object existing pi auth prints no secret values"
+home_clean "non-object existing pi auth leaves no temp files in HOME"
 
 if [ "$fail" = 0 ]; then echo "refresh-secrets test: PASS"; else echo "refresh-secrets test: FAIL"; fi
 exit "$fail"

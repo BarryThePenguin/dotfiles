@@ -92,6 +92,11 @@ mkdir -p "$home/.config/issue-tools"
 printf '{"code.jonno.dev":"fixture-forge-token"}\n' \
   >"$home/.config/issue-tools/credentials.json"
 chmod 600 "$home/.config/issue-tools/credentials.json"
+mkdir -p "$home/.pi/agent"
+chmod 700 "$home/.pi/agent"
+printf '{"opencode-go":{"type":"api_key","key":"fixture-pi-token"},"opencode":{"type":"api_key","key":"fixture-pi-token"}}\n' \
+  >"$home/.pi/agent/auth.json"
+chmod 600 "$home/.pi/agent/auth.json"
 
 cat >"$npm/node_modules/@btp/hub/package.json" <<'EOF'
 {
@@ -247,6 +252,20 @@ expect_fail "issue-tools credentials mode drift" "expected 0600"
 chmod 600 "$creds"
 printf '{"code.jonno.dev":"fixture-forge-token"}\n' >"$creds"
 chmod 600 "$creds"
+
+pi_auth="$home/.pi/agent/auth.json"
+rm -f "$pi_auth"
+run --
+expect_fail "missing pi auth file" "generated native credential missing"
+printf '{"opencode-go":{"type":"api_key","key":"other-pi-token"}}\n' >"$pi_auth"
+chmod 600 "$pi_auth"
+run --
+expect_pass "pi auth content is not compared"
+chmod 644 "$pi_auth"
+run --
+expect_fail "pi auth mode drift" "expected 0600"
+printf '{"opencode-go":{"type":"api_key","key":"fixture-pi-token"},"opencode":{"type":"api_key","key":"fixture-pi-token"}}\n' >"$pi_auth"
+chmod 600 "$pi_auth"
 
 mkdir -p "$home/.config/mise"
 run --

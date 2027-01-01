@@ -248,6 +248,7 @@ file_mode() { # file_mode <path>
 native_credential_files=(
   "$home_dir/.npmrc"
   "$config_home/issue-tools/credentials.json"
+  "$home_dir/.pi/agent/auth.json"
 )
 for path in "${native_credential_files[@]}"; do
   if [ ! -f "$path" ]; then
