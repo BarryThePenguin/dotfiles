@@ -30,7 +30,8 @@ manifest (`package.json`) or the .NET tool manifest
 credentials: estate-owned tools take an explicit environment override or a
 generated native file and otherwise fail naming `just refresh-secrets`, which
 is the only writer (`~/.npmrc`, `~/.config/issue-tools/credentials.json`,
-`~/.config/ci/woodpecker-token`, `~/.pi/agent/auth.json`) and is run
+`~/.config/ci/woodpecker-token`, `~/.config/doist/todoist-token`,
+`~/.pi/agent/auth.json`) and is run
 explicitly on a new machine and after rotating a 1Password item. This is
 least-privilege by default, not an OS boundary against same-UID agents; SOPS
 and `scripts/with-secrets` remain internal plumbing for launchd, GitOps and

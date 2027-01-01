@@ -1,7 +1,8 @@
 # Secret name <TAB> 1Password reference. Read by with-secrets for live op reads
 # and by refresh-secrets to build the committed SOPS/age caches and materialise
 # native credential files (~/.npmrc, ~/.config/issue-tools/credentials.json,
-# ~/.config/ci/woodpecker-token, ~/.pi/agent/auth.json).
+# ~/.config/ci/woodpecker-token, ~/.config/doist/todoist-token,
+# ~/.pi/agent/auth.json).
 # Names, items and fields only: values live in 1Password, in the encrypted
 # caches and in generated 0600 files.
 GITHUB_TOKEN	op://Jonno/GitHub Readonly Personal Access Token/token

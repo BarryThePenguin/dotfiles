@@ -249,6 +249,7 @@ native_credential_files=(
   "$home_dir/.npmrc"
   "$config_home/issue-tools/credentials.json"
   "$config_home/ci/woodpecker-token"
+  "$config_home/doist/todoist-token"
   "$home_dir/.pi/agent/auth.json"
 )
 for path in "${native_credential_files[@]}"; do

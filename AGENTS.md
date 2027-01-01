@@ -85,9 +85,9 @@ home/zsh/         shell fragments rendered into the Home Manager zsh config
   remains in this checkout, the machine home or the planning `home` checkout,
   that the declared Nix, Homebrew and npm state resolves, and that generated
   native credential files (`~/.npmrc`,
-  `~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token`
-  and `~/.pi/agent/auth.json`) exist with mode 0600 without comparing their
-  values.
+  `~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token`,
+  `~/.config/doist/todoist-token` and `~/.pi/agent/auth.json`) exist with
+  mode 0600 without comparing their values.
 
 ## Operational commands
 
@@ -129,6 +129,7 @@ rules or keychain prompts are accident reduction.
     CI reader identity from `WOODPECKER_CI_READER_TOKEN`;
   - `~/.config/issue-tools/credentials.json` keyed by forge host, mapping
     `code.jonno.dev` to `FORGEJO_TOKEN`;
+  - `~/.config/doist/todoist-token` from `TODOIST_API_TOKEN`;
   - `~/.pi/agent/auth.json`, merging `opencode-go` and `opencode` API-key
     entries from `OPENCODE_API_KEY` while preserving unrelated/OAuth entries
     (malformed existing JSON fails without changing the file).
@@ -141,9 +142,9 @@ rules or keychain prompts are accident reduction.
   `~/.wakatime.cfg` from `secrets/wakatime.cfg.sops`
   whose API key source is `op://Private/wakapi.jonno.dev API Key/credential`.
 - `just verify-machine` checks that `~/.npmrc`,
-  `~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token`
-  and `~/.pi/agent/auth.json` exist with mode 0600 without reading or
-  comparing their values.
+  `~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token`,
+  `~/.config/doist/todoist-token` and `~/.pi/agent/auth.json` exist with mode
+  0600 without reading or comparing their values.
 - Harness credential matrix and evidence:
   `docs/agents/harness-credentials.md`. Only pi takes a 1Password-originated
   credential in a file-backed store; OpenCode (V2 database/OAuth), Claude Code

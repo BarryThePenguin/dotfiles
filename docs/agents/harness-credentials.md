@@ -51,6 +51,18 @@ bare against their own harness-managed state and get no generated file.
   unreadable, invalid JSON or not a JSON object. Output names files and secret
   names only, never values.
 
+## Generated doist token
+
+- Location `${XDG_CONFIG_HOME:-$HOME/.config}/doist/todoist-token` (default
+  `~/.config/doist/todoist-token`); directory mode `0700`, file mode `0600`.
+- Literal `TODOIST_API_TOKEN` value plus a trailing newline; no environment
+  interpolation. `doist-core` (and therefore `doist-cli`, `doist-mcp`,
+  issue-tools' Todoist maps and feedback delivery) reads a non-empty
+  `TODOIST_API_TOKEN` override first, then this file, and otherwise fails with
+  an error naming `just refresh-secrets`.
+- No secret value is written to a tracked file, Nix-store file or agent/harness
+  environment.
+
 ## Operator refresh and rotation
 
 - Run `just refresh-secrets` in dotfiles on a new machine and after changing a
@@ -65,7 +77,8 @@ bare against their own harness-managed state and get no generated file.
   tests); laptop agents rely on the generated native files.
 - Verification: `just verify-machine` checks that `~/.npmrc`,
   `${XDG_CONFIG_HOME:-$HOME/.config}/issue-tools/credentials.json`,
-  `${XDG_CONFIG_HOME:-$HOME/.config}/ci/woodpecker-token` and
+  `${XDG_CONFIG_HOME:-$HOME/.config}/ci/woodpecker-token`,
+  `${XDG_CONFIG_HOME:-$HOME/.config}/doist/todoist-token` and
   `~/.pi/agent/auth.json` exist with mode `0600`, without reading or comparing
   their values.
 - Hermetic tests: `scripts/refresh-secrets.test.sh` and

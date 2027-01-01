@@ -101,6 +101,10 @@ mkdir -p "$home/.config/ci"
 chmod 700 "$home/.config/ci"
 printf 'fixture-ci-reader-token\n' >"$home/.config/ci/woodpecker-token"
 chmod 600 "$home/.config/ci/woodpecker-token"
+mkdir -p "$home/.config/doist"
+chmod 700 "$home/.config/doist"
+printf 'fixture-todoist-token\n' >"$home/.config/doist/todoist-token"
+chmod 600 "$home/.config/doist/todoist-token"
 
 cat >"$npm/node_modules/@btp/hub/package.json" <<'EOF'
 {
@@ -256,6 +260,20 @@ expect_fail "issue-tools credentials mode drift" "expected 0600"
 chmod 600 "$creds"
 printf '{"code.jonno.dev":"fixture-forge-token"}\n' >"$creds"
 chmod 600 "$creds"
+
+todoist_token="$home/.config/doist/todoist-token"
+rm -f "$todoist_token"
+run --
+expect_fail "missing doist token file" "generated native credential missing"
+printf 'other-todoist-token\n' >"$todoist_token"
+chmod 600 "$todoist_token"
+run --
+expect_pass "doist token content is not compared"
+chmod 644 "$todoist_token"
+run --
+expect_fail "doist token mode drift" "expected 0600"
+printf 'fixture-todoist-token\n' >"$todoist_token"
+chmod 600 "$todoist_token"
 
 ci_token="$home/.config/ci/woodpecker-token"
 rm -f "$ci_token"

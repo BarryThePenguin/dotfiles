@@ -43,6 +43,8 @@ resolve its own credential:
 - `npm`/`pnpm` read the generated user-level `~/.npmrc`.
 - issue-tools resolves its Forgejo credential itself from
   `${XDG_CONFIG_HOME:-$HOME/.config}/issue-tools/credentials.json`.
+- `doist` and issue-tools maps resolve the Todoist API token from the generated
+  file at `${XDG_CONFIG_HOME:-$HOME/.config}/doist/todoist-token`.
 - `ci status`, `ci wait` and `ci logs` use the generated read-only CI reader
   token at `${XDG_CONFIG_HOME:-$HOME/.config}/ci/woodpecker-token`;
   `ci trigger` is human-only and does not use that token.
@@ -62,9 +64,9 @@ leaves the prior file unchanged when any required secret fails to resolve, and
 keeps generated files outside git and the Nix store. Run it explicitly on a
 new machine and after rotation: update the 1Password item, then run
 `just refresh-secrets`. `just verify-machine` checks that `~/.npmrc`,
-`~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token`
-and `~/.pi/agent/auth.json` exist with mode 0600 without reading or comparing
-their values.
+`~/.config/issue-tools/credentials.json`, `~/.config/ci/woodpecker-token`,
+`~/.config/doist/todoist-token` and `~/.pi/agent/auth.json` exist with mode
+0600 without reading or comparing their values.
 
 This model is least-privilege by default, not an OS boundary or containment:
 same-UID agents can reach anything the human can if they go looking. Harness

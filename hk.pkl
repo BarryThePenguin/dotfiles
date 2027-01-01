@@ -48,6 +48,7 @@ local linters = new Mapping<String, Step> {
         glob = List(
             "scripts/refresh-secrets",
             "scripts/refresh-secrets.test.sh",
+            "scripts/refresh-secrets-test-harness.sh",
             "scripts/op-map"
         )
         check = "scripts/refresh-secrets.test.sh"
