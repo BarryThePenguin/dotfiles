@@ -70,6 +70,13 @@ This model is least-privilege by default, not an OS boundary or containment:
 same-UID agents can reach anything the human can if they go looking. Harness
 permission rules and keychain prompts are accident reduction.
 
+Nogon's MCP server is reached at `https://mcp.jonno.dev/nogon-mcp` through
+agents-gateway with Pocket-ID OAuth in opencode, pi and codex, so those
+clients need no token environment. `.mcp.json` still points at the direct
+`https://search.jonno.dev/mcp` bearer entry, which runs through the existing
+internal MCP wrapper plumbing; the local doist server already runs through the
+wrapper.
+
 SOPS and `with-secrets` remain internal plumbing for launchd, GitOps/at-rest
 cluster files, offline caches and existing scripts. They are not a runtime
 credential resolver for agents: do not wrap everyday commands in them, extend
