@@ -9,12 +9,13 @@
 # exists, so active commands there cannot reintroduce the tool manager.
 #
 # Environment overrides keep the gate testable:
-#   REPO_ROOT, HOME, PLANNING_REPO, NPM_GLOBAL_PREFIX, DOTNET_TOOLS_DIR,
-#   LAUNCH_AGENTS_DIR, NIX_BIN
+#   REPO_ROOT, HOME, XDG_CONFIG_HOME, PLANNING_REPO, NPM_GLOBAL_PREFIX,
+#   DOTNET_TOOLS_DIR, LAUNCH_AGENTS_DIR, NIX_BIN
 set -euo pipefail
 
 repo="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 home_dir="${HOME:?HOME must be set}"
+config_home="${XDG_CONFIG_HOME:-$home_dir/.config}"
 planning_repo="${PLANNING_REPO:-$home_dir/src/btp/home}"
 npm_prefix="${NPM_GLOBAL_PREFIX:-$home_dir/.local/share/npm-global}"
 npm_bin_dir="$npm_prefix/node_modules/.bin"
@@ -244,7 +245,10 @@ fi
 file_mode() { # file_mode <path>
   stat -c '%a' "$1" 2>/dev/null || stat -f '%Lp' "$1" 2>/dev/null
 }
-native_credential_files=("$home_dir/.npmrc")
+native_credential_files=(
+  "$home_dir/.npmrc"
+  "$config_home/issue-tools/credentials.json"
+)
 for path in "${native_credential_files[@]}"; do
   if [ ! -f "$path" ]; then
     problem "generated native credential missing: $path (run scripts/refresh-secrets)"

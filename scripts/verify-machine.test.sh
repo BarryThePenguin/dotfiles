@@ -88,6 +88,10 @@ EOF
 printf '//code.jonno.dev/api/packages/btp/npm/:_authToken=fixture-read-token\n' \
   >"$home/.npmrc"
 chmod 600 "$home/.npmrc"
+mkdir -p "$home/.config/issue-tools"
+printf '{"code.jonno.dev":"fixture-forge-token"}\n' \
+  >"$home/.config/issue-tools/credentials.json"
+chmod 600 "$home/.config/issue-tools/credentials.json"
 
 cat >"$npm/node_modules/@btp/hub/package.json" <<'EOF'
 {
@@ -136,9 +140,10 @@ run() {
     shift
   done
   shift
-  OUT="$(env HOME="$home" REPO_ROOT="$repo" PLANNING_REPO="$planning" \
-    NPM_GLOBAL_PREFIX="$npm" DOTNET_TOOLS_DIR="$dotnet" \
-    LAUNCH_AGENTS_DIR="$launch" NIX_BIN="$bindir/nix" PATH="$bindir:$PATH" \
+  OUT="$(env HOME="$home" XDG_CONFIG_HOME="$home/.config" REPO_ROOT="$repo" \
+    PLANNING_REPO="$planning" NPM_GLOBAL_PREFIX="$npm" \
+    DOTNET_TOOLS_DIR="$dotnet" LAUNCH_AGENTS_DIR="$launch" \
+    NIX_BIN="$bindir/nix" PATH="$bindir:$PATH" \
     ${envs[@]+"${envs[@]}"} "$script" 2>&1)"
   RC=$?
 }
@@ -227,6 +232,21 @@ chmod 644 "$home/.npmrc"
 run --
 expect_fail "native npm configuration mode drift" "expected 0600"
 chmod 600 "$home/.npmrc"
+
+creds="$home/.config/issue-tools/credentials.json"
+rm -f "$creds"
+run --
+expect_fail "missing issue-tools credentials file" "generated native credential missing"
+printf '{"code.jonno.dev":"other-token"}\n' >"$creds"
+chmod 600 "$creds"
+run --
+expect_pass "issue-tools credential content is not compared"
+chmod 644 "$creds"
+run --
+expect_fail "issue-tools credentials mode drift" "expected 0600"
+chmod 600 "$creds"
+printf '{"code.jonno.dev":"fixture-forge-token"}\n' >"$creds"
+chmod 600 "$creds"
 
 mkdir -p "$home/.config/mise"
 run --

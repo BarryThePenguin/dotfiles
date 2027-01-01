@@ -52,7 +52,12 @@ case "$2" in
       newline) printf 'line1\nline2' ;;
       *) printf 'npm-live-read-token-9f3a' ;;
     esac ;;
-  "op://Vault/Forgejo/token") printf 'forgejo-live-secret' ;;
+  "op://Vault/Forgejo/token")
+    case "${FORGEJO_VALUE:-ok}" in
+      empty) ;;
+      newline) printf 'line1\nline2' ;;
+      *) printf 'forgejo-live-secret' ;;
+    esac ;;
   "op://Vault/OpenCode/token") printf 'opencode-live-secret' ;;
   "op://Vault/OTLP/username") printf 'otel-id-live-secret' ;;
   "op://Vault/OTLP/credential") printf 'otel-secret-live-secret' ;;
@@ -118,10 +123,12 @@ err_has() { # err_has <needle> <name>
     printf '  FAIL  %s: stderr missing [%s]: %s\n' "$2" "$1" "$ERR"; fail=1; fi
 }
 mode_of() { stat -c '%a' "$1" 2>/dev/null || stat -f %Lp "$1" 2>/dev/null; }
-home_clean() { # home_clean <name> : only the two materialised files remain
+home_clean() { # home_clean <name> : only the materialised files remain
   got="$(find "$HOME" -mindepth 1 -maxdepth 1 \
-    ! -name .npmrc ! -name .wakatime.cfg -print)"
+    ! -name .npmrc ! -name .wakatime.cfg ! -name .config -print)"
   t "$1" "" "$got"
+  left="$(find "$HOME/.config/issue-tools" -mindepth 1 -name '.*' -print 2>/dev/null)"
+  t "$1: no temp files in credentials dir" "" "$left"
 }
 no_values_leaked() { # no_values_leaked <name>
   local v leaked=0
@@ -155,6 +162,18 @@ t "~/.npmrc is the literal read-only template" \
 lacks "$HOME/.npmrc" '${' "~/.npmrc has no variable interpolation"
 has "$HOME/.npmrc" '_authToken=npm-live-read-token-9f3a' "~/.npmrc has literal token"
 out_has "materialised ~/.npmrc: FORGEJO_NPM_TOKEN" "output names npm file and secret"
+
+creds="$HOME/.config/issue-tools/credentials.json"
+if [ -f "$creds" ]; then ok "issue-tools credentials file exists"; else
+  printf '  FAIL  issue-tools credentials file exists\n'; fail=1; fi
+t "issue-tools credentials mode is 600" 600 "$(mode_of "$creds")"
+t "issue-tools credentials dir mode is 700" 700 "$(mode_of "$HOME/.config/issue-tools")"
+expected_creds="$TMP/expected-credentials"
+printf '{"code.jonno.dev":"forgejo-live-secret"}\n' >"$expected_creds"
+t "issue-tools credentials are keyed by forge host" \
+  "$(cat "$expected_creds")" "$(cat "$creds")"
+out_has "materialised ~/.config/issue-tools/credentials.json: FORGEJO_TOKEN" \
+  "output names issue-tools credentials file and secret"
 no_values_leaked "output prints no secret values"
 
 has "$ROOT/dotfiles/secrets/dotfiles.env.sops" "GITHUB_TOKEN=github-live-secret" \
@@ -179,6 +198,24 @@ npmrc_preserved() { # npmrc_preserved <name>
   if cmp -s "$HOME/.npmrc" "$TMP/prior-npmrc"; then ok "$1: bytes unchanged"; else
     printf '  FAIL  %s: prior ~/.npmrc changed\n' "$1"; fail=1; fi
   t "$1: mode still 600" 600 "$(mode_of "$HOME/.npmrc")"
+}
+seed_credentials() {
+  mkdir -p "$HOME/.config/issue-tools"
+  chmod 700 "$HOME/.config/issue-tools"
+  printf '{"code.jonno.dev":"old-forgejo-token"}\n' \
+    >"$HOME/.config/issue-tools/credentials.json"
+  chmod 600 "$HOME/.config/issue-tools/credentials.json"
+  cp "$HOME/.config/issue-tools/credentials.json" "$TMP/prior-credentials"
+}
+credentials_preserved() { # credentials_preserved <name>
+  if cmp -s "$HOME/.config/issue-tools/credentials.json" \
+    "$TMP/prior-credentials"; then
+    ok "$1: bytes unchanged"
+  else
+    printf '  FAIL  %s: prior credentials file changed\n' "$1"; fail=1
+  fi
+  t "$1: mode still 600" 600 \
+    "$(mode_of "$HOME/.config/issue-tools/credentials.json")"
 }
 
 seed_npmrc
@@ -210,6 +247,39 @@ err_has "~/.npmrc unchanged" "newline token error names file"
 out_has "contains a newline" "newline token error names reason"
 no_values_leaked "newline token prints no secret values"
 home_clean "newline token leaves no temp files in HOME"
+
+seed_credentials
+run OP_FAIL_REF="op://Vault/Forgejo/token" --
+if [ "$RC" != 0 ]; then ok "failed forgejo op read exits non-zero"; else
+  printf '  FAIL  failed forgejo op read exits non-zero: rc=0\n'; fail=1; fi
+credentials_preserved "failed forgejo op read"
+err_has "FORGEJO_TOKEN" "failed forgejo op read error names secret"
+err_has "~/.config/issue-tools/credentials.json unchanged" \
+  "failed forgejo op read error names file"
+no_values_leaked "failed forgejo op read prints no secret values"
+home_clean "failed forgejo op read leaves no temp files in HOME"
+
+seed_credentials
+run FORGEJO_VALUE=empty --
+if [ "$RC" != 0 ]; then ok "empty forgejo token exits non-zero"; else
+  printf '  FAIL  empty forgejo token exits non-zero: rc=0\n'; fail=1; fi
+credentials_preserved "empty forgejo token"
+err_has "FORGEJO_TOKEN" "empty forgejo token error names secret"
+err_has "~/.config/issue-tools/credentials.json unchanged" \
+  "empty forgejo token error names file"
+no_values_leaked "empty forgejo token prints no secret values"
+
+seed_credentials
+run FORGEJO_VALUE=newline --
+if [ "$RC" != 0 ]; then ok "newline forgejo token exits non-zero"; else
+  printf '  FAIL  newline forgejo token exits non-zero: rc=0\n'; fail=1; fi
+credentials_preserved "newline forgejo token"
+err_has "FORGEJO_TOKEN" "newline forgejo token error names secret"
+err_has "~/.config/issue-tools/credentials.json unchanged" \
+  "newline forgejo token error names file"
+out_has "contains a newline" "newline forgejo token error names reason"
+no_values_leaked "newline forgejo token prints no secret values"
+home_clean "newline forgejo token leaves no temp files in HOME"
 
 if [ "$fail" = 0 ]; then echo "refresh-secrets test: PASS"; else echo "refresh-secrets test: FAIL"; fi
 exit "$fail"

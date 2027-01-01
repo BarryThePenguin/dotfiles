@@ -81,7 +81,8 @@ home/zsh/         shell fragments rendered into the Home Manager zsh config
   binary, shim directory, active shell/script reference or launchd reference
   remains in this checkout, the machine home or the planning `home` checkout,
   that the declared Nix, Homebrew and npm state resolves, and that generated
-  native credential files (currently `~/.npmrc`) exist with mode 0600 without
+  native credential files (`~/.npmrc` and
+  `~/.config/issue-tools/credentials.json`) exist with mode 0600 without
   comparing their values.
 
 ## Operational commands
@@ -112,14 +113,16 @@ name and its 1Password item/field reference.
   files from 1Password via `op` and prints only names: `secrets/dotfiles.env.sops`
   (`--profile dotfiles`), the sibling life checkout's
   `secrets/life.env.sops` (`--profile life`), `~/.wakatime.cfg` from
-  `secrets/wakatime.cfg.sops`, and the user-level npm configuration
-  `~/.npmrc` with the literal read-only `FORGEJO_NPM_TOKEN` (no environment
-  interpolation and no publish credential). Set `LIFE_REPO` to override the
-  sibling life checkout. Each cache or generated file is written atomically
-  only when its secrets resolve; caches stay committed ciphertext and generated
-  native files are 0600. Otherwise the prior file is left unchanged and the
-  command exits non-zero. `secrets/wakatime.cfg.sops` is a whole-file SOPS
-  cache whose API key source is `op://Private/wakapi.jonno.dev API Key/credential`.
+  `secrets/wakatime.cfg.sops`, the user-level npm configuration `~/.npmrc`
+  with the literal read-only `FORGEJO_NPM_TOKEN` (no environment interpolation
+  and no publish credential), and issue-tools' per-host Forgejo credentials
+  `~/.config/issue-tools/credentials.json` mapping `code.jonno.dev` to
+  `FORGEJO_TOKEN`. Set `LIFE_REPO` to override the sibling life checkout. Each
+  cache or generated file is written atomically only when its secrets resolve;
+  caches stay committed ciphertext and generated native files are 0600.
+  Otherwise the prior file is left unchanged and the command exits non-zero.
+  `secrets/wakatime.cfg.sops` is a whole-file SOPS cache whose API key source
+  is `op://Private/wakapi.jonno.dev API Key/credential`.
 - Caches are committed ciphertext (`.sops.yaml` sets the age recipient); never
   commit plaintext or gitignore the caches.
 - Known refresh gap: 1Password has no item for `CLOUDFLARE_HUB_TOKEN` yet (its
