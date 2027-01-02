@@ -17,8 +17,7 @@ callback_port = 19876
 callback_url = "http://127.0.0.1:19876/callback"
 
 [mcp_servers.doist]
-command = "/Users/jonno/src/btp/dotfiles/scripts/with-secrets"
-args = ["TODOIST_API_TOKEN", "--", "doist-mcp"]
+command = "doist-mcp"
 
 [mcp_servers.nogon]
 url = "https://mcp.jonno.dev/nogon-mcp"
