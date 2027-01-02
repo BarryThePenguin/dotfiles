@@ -1,21 +1,22 @@
 # Where artifacts live and how they age
 
-Filing, finding or judging a document starts here. Each family has one home, one
-way of aging and one way of being cited. A repository's own index and checks own
-the schema; this page owns the vocabulary.
+Filing, finding or judging a document starts here. Each family has one home,
+one way of aging and one way of being linked. This page is a convention;
+repositories own their own checks.
 
 ## Filing
 
 1. **Name the family** from the table below.
-2. **Test the placement** against the one question in the next section.
+2. **Test the placement** against the question in the next section.
 3. **Write it at that home**, with the header its family asks for.
 
-Done when the artifact is at a family's home, carries that family's header, and
+Done when the artifact is at a family's home, carries its family's header, and
 is named by that repository's index.
 
 ## Placement
 
-> Would a session in another repository use this, and would it still be true there?
+> Would a session in another repository use this, and would it still be true
+> there?
 
 - **Yes** — the journal. A fact about a product, a protocol or a pattern is true
   anywhere, so it is worth another repository's attention.
@@ -39,35 +40,55 @@ is named by that repository's index.
 Plus **spec**, which is not a corpus document: it lives in the issue tracker,
 the tracker owns its state, and it leaves git.
 
+## Governed headers
+
+Decision records, investigations and knowledge notes share one body-visible
+header style: an H1 title followed by a contiguous block of `**Key:** value`
+lines. (A blank line between the H1 and the block is fine.) The governed keys
+are:
+
+- `**Status:** accepted` or `**Status:** superseded` — decision records only;
+  an optional parenthesised date may follow, for example `accepted (2026-10-13)`.
+- `**Amended:** YYYY-MM-DD` — decision records; repeat once per dated amendment.
+- `**Amended by:** [text](sibling.md) (YYYY-MM-DD)` — decision records; the
+  optional date is when the amendment landed.
+- `**Superseded by:** [text](sibling.md) (YYYY-MM-DD)` — any governed family.
+- `**Refuted by:** [text](sibling.md) (YYYY-MM-DD)` — any governed family.
+- `**Withdrawn:** YYYY-MM-DD — reason` — any governed family.
+- `**Reviewed:** ...` and `**Derived from:** ...` — optional plain metadata;
+  their values are not parsed.
+
+A lifecycle pointer is single-sided: the affected (older) artifact carries it,
+and the replacement or amending artifact carries no reverse key. There are no
+`Supersedes`, `Refutes` or `Amends` keys, and adding a pointer never requires
+editing another artifact. A pointer links a sibling artifact in the same family
+with an ordinary relative Markdown link; its date, when present, is optional.
+Headers (and the H1) stay mutable even though bodies are append-only.
+
 ### decision record
 
 A choice this repository must live with, and the reasoning that made it. Home
-`docs/adr/`, numbered `NNNN` and frozen on acceptance. Header: `Status: accepted`
-or `Status: superseded` naming the successor (full replacement only); a partial
-replacement stays `accepted` with `Amended by:` and a dated amendment.
-Cross-ADR lineage (`Amends:` ↔ `Amended by:`, `Supersedes:` ↔ `Superseded by:`)
-is reciprocal. Append-only: an amendment is appended as a dated section and
-named in the header, and the original wording stays as written. A decision not
-yet accepted is a spec; the record begins at `accepted`.
+`docs/adr/`, numbered `NNNN` and frozen on acceptance. Header: a governed header
+with `**Status:** accepted` or `**Status:** superseded` (an optional date may
+follow either). A partial replacement stays `accepted` with `**Amended:**` lines
+naming the dates and `**Amended by:**` pointing at the amending record; full
+replacement is `superseded` with `**Superseded by:**` naming the successor.
+Append-only: an amendment is appended as a dated section and named in the
+header, and the original wording stays as written. A decision not yet accepted
+is a spec; the record begins at `accepted`.
 
 ### investigation
 
 A dated answer to a question, carrying the evidence that answered it. Filename
 `YYYY-MM-DD-<slug>.md`; the date is the artifact's identity, not decoration. An
-**evidence log** is an investigation whose entries date themselves. Append-only:
-a later finding is appended, never folded into the earlier text. When something
-overtakes it, the header records reciprocal lineage (`supersedes:` ↔
-`superseded_by:`, `refutes:` ↔ `refuted_by:`) naming the other artifact; the
-record of being wrong survives, because that is what a later session needs.
-`reviewed:` lines are optional appended coverage facts.
-
-### incident record
-
-What broke, why it broke, and what would have caught it earlier. Home
-`docs/incidents/`, filename `YYYY-MM-DD-<slug>.md`. Header: `status`, `started`,
-`reviewed`. The repository's check owns the allowed status values and the review
-window — read it there rather than from memory. Append-only, except that
-`reviewed` is bumped whenever a session re-confirms the record still applies.
+**evidence log** is an investigation whose entries date themselves. Header:
+optional governed header lines; there are no required keys. Append-only: a
+later finding is appended, never folded into the earlier text. When something
+overtakes it, the investigation carries `**Superseded by:**` or
+`**Refuted by:**` pointing at the artifact that overtook it, or
+`**Withdrawn:**` with a date and reason; the record of being wrong survives,
+because that is what a later session needs. `**Reviewed:**` lines are optional
+plain metadata.
 
 ### knowledge note
 
@@ -76,54 +97,45 @@ Identity is the filename `YYYY-MM-DD-<slug>.md`, frozen at publication: a title
 edit changes only the H1, never the filename.
 
 No publication state exists (`published`, `draft`): a note earns admission by
-existing in the journal. Its header carries:
+existing in the journal. Its header uses the same body-visible governed header
+as decision records and investigations: optional `**Reviewed:**` and
+`**Derived from:**` metadata, and a single-sided `**Superseded by:**`,
+`**Refuted by:**` or `**Withdrawn:**` pointer when the note is overtaken. Notes
+written directly in the journal carry no `Derived from` line; a note that grew
+out of repository work may name what it came from in plain metadata.
 
-- **`reviewed: <YYYY-MM-DD> by <who> — <what was scrutinised>`** — zero or more,
-  appended; the last is current. A review covers the note as it stood; later
-  additions fall outside it.
-- **Lineage**, list-valued, reciprocal and written at both ends:
-  `supersedes:` / `superseded_by:` and `refutes:` / `refuted_by:`. Superseded
-  means a better answer replaced this; refuted means this was wrong and the
-  record of the error is the point.
-- **`derived_from:`** when the note came from repository work — the artifact
-  addresses it grew out of, or a bare repo name when no artifact exists. Notes
-  written directly in the journal carry none.
+The H1 may carry an optional `[SUPERSEDED]`, `[REFUTED]` or `[WITHDRAWN]`
+prefix for search legibility. It is optional and need not match the header;
+the header is the record. Append-only: every body line stays; the H1 and header
+stay mutable.
 
-Status is **derived, never stored**: no `reviewed` line → unreviewed;
-`superseded_by` → superseded; `refuted_by` → refuted; `withdrawn` → withdrawn;
-otherwise current. A note is citable on existence; review is coverage, not a
-gate. Append-only is enforced per push: every removed or altered non-header line
-fails the check, while the H1 and header stay mutable.
+### incident record
 
-The H1 carries the terminal state for search that reads no frontmatter:
-`# [SUPERSEDED] <Title>`, `# [REFUTED] <Title>` or `# [WITHDRAWN] <Title>`
-exactly when the matching `superseded_by:`, `refuted_by:` or `withdrawn:` header
-line is present; a current note has no marker and `reviewed` never appears in
-the title. The marker is the state word only — no date or successor — and is a
-required check against the header, which stays the single source of truth.
-Partial supersession still uses `[SUPERSEDED]`, with the delta in the header or
-blockquote prose. Flagging edits only the H1: filename and address stay
-unchanged, and `index:watch` / `index:refresh` carry the title to the index. No
-body banner, separate notice note, filename token or index owns status.
+What broke, why it broke, and what would have caught it earlier. Home
+`docs/incidents/`, filename `YYYY-MM-DD-<slug>.md`. Header: YAML frontmatter
+with `status`, `started` and `reviewed`; the repository's check owns the allowed
+status values and the review window — read it there rather than from memory.
+Append-only, except that `reviewed` may be updated when a session re-confirms
+the record still applies.
 
 ### runbook
 
 A procedure for operating something. Home `docs/runbooks/`. Header: a
-`Verification:` record and an `Applies to:` scope, with the values the
-repository's check enforces. Living: edited in place and obliged to be current.
-A runbook whose steps cannot be checked says so — an honest `UNVERIFIED` beats a
-stale claim that reads current.
+blockquote verification record (`Verification:`, `Basis:`, `Applies to:`) with
+the values the repository's check enforces. Living: edited in place and obliged
+to be current. A runbook whose steps cannot be checked says so — an honest
+`UNVERIFIED` beats a stale claim that reads current.
 
 ### guide
 
 How a system works, or how to work with it, in this repository. Home: the
-repository's `docs/`. Living. No status line; the claims that can go stale carry
-whatever evidence class its repository asks for.
+repository's `docs/`. Living. No required header; the claims that can go stale
+carry whatever evidence class its repository asks for.
 
 ### standard
 
-A rule that must bind every repository. Home `~/.config/agents/`. Living, and it
-is reached one pointer line at a time — a standard nothing points at is not
+A rule that must bind every repository. Home `~/.config/agents/`. Living, and
+reached one pointer line at a time — a standard nothing points at is not
 binding anything.
 
 ### spec
@@ -136,34 +148,21 @@ and its lifecycle ends by becoming a decision record, a guide, or nothing.
 Two rules, and one constant:
 
 - **Append-only** — the body never rewrites what it already said. New facts are
-  appended, and the header says what overtook them. Enforced as a per-push diff:
-  removed or altered non-header lines fail the check; additions pass.
+  appended. The header and H1 are always mutable and carry the lifecycle facts.
 - **Living** — the body is edited in place, and the artifact owes its reader
   currency, with the header carrying the evidence that it is current.
-- **The header — and a knowledge note's H1 — is always mutable** — status,
-  `reviewed`, amendments, lineage and `withdrawn` lines are edited to stay true,
-  whatever the body rule. That is the one place a session changes an append-only
-  artifact.
-
-Every family ends the same way: the header tells a reader what to trust and what
-to check.
+- **The header is always mutable** — status, `Reviewed`, amendments, lifecycle
+  pointers and `Withdrawn` lines are edited to stay true, whatever the body
+  rule.
 
 ## Deletion and withdrawal
 
 **Append-only families are permanent.** A decision record, investigation,
-incident record or knowledge note is never deleted — including a file carrying
-only header lines — and the per-push check fails its removal. Retirement is a
-header fact: `withdrawn: <YYYY-MM-DD> — <reason>` retires an artifact with no
-successor (obsolete, out of scope or filed in error). The reason is non-empty,
-any session may add it, and the header stays mutable and correctable. It is
-additive: existing required header fields keep their meaning.
-
-`refuted_by`, `superseded_by` and `withdrawn` are the three terminal relations
-and are mutually exclusive — one per artifact; the check fails more than one.
-Nothing expires: no artifact leaves its index or becomes uncitable by age,
-review state or terminal state. Only a journal knowledge note projects its
-terminal relation into the title (see above); in-repo families carry no title
-marker and rely on their visible headers.
+incident record or knowledge note is never deleted or renamed — including a
+file carrying only header lines. Retirement is a header fact:
+`**Withdrawn:** <YYYY-MM-DD> — <reason>` retires an artifact with no successor
+(obsolete, out of scope or filed in error). The reason is non-empty, any
+session may add it, and the header stays mutable and correctable.
 
 **Living families delete as ordinary edits.** A runbook, guide or standard has
 no tombstone or redirect: the same change removes its index line and updates any
@@ -177,22 +176,22 @@ cannot uncommit history.
 
 An artifact born in one repository that a second repository needs **moves**: to
 the journal, with its inbound links rewritten to the new home and its consumers
-citing it there. A stub left at the old path and a copy taken for the second
+linking it there. A stub left at the old path and a copy taken for the second
 reader fail identically — nothing keeps either one true. Promotion happens when
 the second consumer appears, not in anticipation of one.
 
 ## What is not an artifact
 
 Handoffs, session dumps and scratch work live outside every repository
-(`$TMPDIR`), passed to the next session and cited by nothing. A handoff worth
+(`$TMPDIR`), passed to the next session and linked by nothing. A handoff worth
 keeping is a guide or an investigation that has not been written yet.
 
-Skills, `AGENTS.md` and the other installed instruction surfaces are instruction,
-not corpus: `writing-for-agents` governs how they are written, and `vendor.toml`
-and dotfiles govern where they are installed.
+Skills, `AGENTS.md` and the other installed instruction surfaces are
+instruction, not corpus: `writing-for-agents` governs how they are written, and
+`vendor.toml` and dotfiles govern where they are installed.
 
-Within this vocabulary there is no third option. An artifact is one of the seven,
-or it is a spec in the tracker, or it is not an artifact.
+Within this vocabulary there is no third option. An artifact is one of the
+seven, or it is a spec in the tracker, or it is not an artifact.
 
 ## Today's corpus, mapped
 
@@ -210,71 +209,18 @@ or it is a spec in the tracker, or it is not an artifact.
 | `~/.config/agents/*.md`                                                                         | standard                                            |
 | `docs/agents/handoff-*`                                                                         | not an artifact                                     |
 
-## Identity and citing
+## Identity and links
 
 Identity is each family's frozen on-disk id — never a title, never derived from
 git history. The filename date is the authored date.
 
-| Family          | Address                                                      |
-| --------------- | ------------------------------------------------------------ |
-| knowledge note  | `journal:<YYYY-MM-DD-slug>`                                  |
-| investigation   | `<repo>:investigation/<YYYY-MM-DD-slug>`                     |
-| incident record | `<repo>:incident/<YYYY-MM-DD-slug>`                          |
-| decision record | `<repo>:adr/<NNNN>`                                          |
-| runbook         | `<repo>:runbook/<stem>`                                      |
-| guide           | `<repo>:guide/<path under docs/ without .md>`                |
-| standard        | `standard:<stem>`, resolving to `~/.config/agents/<stem>.md` |
-| spec            | tracker URL or task id; no prefix                            |
-
-Cross-project citations use that address as the link text and the full Forgejo
-URL as the target; an optional title belongs in prose, and a `#anchor` passes
-through to the URL target:
-
-```markdown
-The cancellation contract is in
-[agent-tools:adr/0004](https://code.jonno.dev/btp/agent-tools/src/branch/main/docs/adr/0004-parallel-run-cancellation-contract.md).
-
-Hister's limits are recorded in
-[journal:2026-11-10-what-hister-indexes](https://code.jonno.dev/BarryThePenguin/research-journal/src/branch/main/<path>).
-```
-
-Same-repo citations and journal-internal links stay ordinary relative Markdown
-links with a readable label, validated with their heading anchors by
-`remark-validate-links`. Relative Markdown links only, never `[[wikilinks]]`.
-
-Specs are cited as the canonical Forgejo issue URL with a repo-qualified issue
-as link text — `[btp/homelab#338](https://code.jonno.dev/btp/homelab/issues/338)`;
-plain text in code and config uses `spec btp/homelab#<n>`. No frozen copy stays
-in the repository.
+Links are ordinary Markdown links. Same-repository references are relative
+Markdown links; cross-project references are ordinary Markdown links to the
+canonical Forgejo URL. There is no special citation address syntax, and no
+wikilinks.
 
 **Address stability.** Supersession never moves or renames anything: the
-predecessor keeps its address and header lineage, so old citations still resolve
-to it; no redirect stubs or old-to-new index. Promotion moves the artifact and
-rewrites inbound citations at that time. Renaming a repo, guide or runbook
-changes its address; nothing rewrites it automatically.
-
-**Reachability.** Three paths, one job each: Nogon MCP search (`label:journal`)
-for discovery; the fixed local clone `~/src/btp/research-journal` on `main` for
-verification and reading; the Forgejo URL for canonical addressing and
-fallback. A session on a reduced path reports it: URL-only is unverifiable,
-clone-only is unsearchable, Nogon-only is unverifiable; an agent that cannot
-verify a citation says _unverified-from-here_ and may fall back to the URL. A
-missing journal warns and degrades in a consuming repository; only the journal's
-own CI fails hard.
-
-## Checks
-
-- **In-repo families** — one check per repository. In homelab it is
-  the `cluster:verify-docs` check, wired into `cluster:verify`: header
-  and filename shape, index reachability, lineage reciprocity, handoff
-  containment, and the per-push append-only diff. It reports a body that has
-  moved since its last review without failing, and never derives an authoring
-  date from git.
-- **Citation shape** — a shared check generated by `repo-setup` and run by
-  `hk check`: every cross-project address is well formed and its target matches
-  the canonical family layout. Malformed citations fail hard; same-repo
-  relative links and anchors are checked alongside.
-- **Live targets** — not in CI: resolve cited journal notes against the local
-  clone first, with Nogon lookup optional. An absent clone, unreachable Nogon or
-  stale freshness marker warns; only a target proven missing in a present
-  journal fails.
+predecessor keeps its address and its single-sided pointer, so old links still
+resolve to it; there are no redirect stubs or old-to-new index. Promotion moves
+the artifact and rewrites inbound links at that time. Renaming a repository,
+guide or runbook changes its address; nothing rewrites it automatically.
