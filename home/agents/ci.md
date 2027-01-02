@@ -13,10 +13,11 @@ answers "did my push pass?". `CI_PIPELINE=<n>`, `CI_REPO`, `CI_BRANCH`,
 `CI_TIMEOUT` and `CI_POLL` override; `ci <command> --help` documents the rest.
 
 `ci` resolves its token itself: a non-empty `WOODPECKER_TOKEN` override first
-(for CI, hosted callers and tests — not the laptop agent default), then the
-generated read-only CI reader token at
+(for CI, hosted callers and tests — not the laptop agent default), then a
+non-empty read-only `WOODPECKER_CI_READER_TOKEN` (for SecretSpec-scoped agent
+commands), then the generated read-only CI reader token at
 `${XDG_CONFIG_HOME:-$HOME/.config}/ci/woodpecker-token`, and otherwise fails
 with an error naming `refresh-secrets`. The reader token comes from dotfiles'
 `just refresh-secrets` and works for `ci status`, `ci wait` and `ci logs`;
-`ci trigger` is human-only, refuses the reader token, and needs a human
+`ci trigger` is human-only, refuses both reader-token routes, and needs a human
 `WOODPECKER_TOKEN`. `ci` never reads `woodpecker-cli`'s keychain entry.

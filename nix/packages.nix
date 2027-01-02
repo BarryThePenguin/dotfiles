@@ -30,6 +30,7 @@ let
     ripgrep
     rustc
     rustfmt
+    secretspec
     shellcheck
     sops
     starship

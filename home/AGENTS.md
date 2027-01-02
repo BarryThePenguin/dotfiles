@@ -34,11 +34,12 @@ before committing; use `git commit --only <paths>` rather than `git add -A` or
 
 ## Secrets
 
-1Password is the single source of truth for secrets; secret names and their
-1Password references live in `scripts/op-map`, and the age key stays in the
-login keychain (`SOPS_AGE_KEY_CMD` in `.zshenv`; the keychain service name is
-a historical convention). Agents invoke ordinary tools and let each tool
-resolve its own credential:
+1Password is the single source of truth for secrets; secret names, 1Password
+references and scopes are declared in
+`~/src/btp/dotfiles/secretspec.toml` (exported as `SECRETSPEC_FILE`), and the
+age key stays in the login keychain (`SOPS_AGE_KEY_CMD` in `.zshenv`; the
+keychain service name is a historical convention). Agents invoke ordinary
+tools and let each tool resolve its own credential:
 
 - `npm`/`pnpm` read the generated user-level `~/.npmrc`.
 - issue-tools resolves its Forgejo credential itself from
@@ -56,7 +57,13 @@ No secret values belong in an agent shell or harness environment, or in any
 command's environment passed to package lifecycle scripts. Estate-owned tools
 follow one resolution contract: a non-empty explicit environment override
 (for CI, hosted callers and tests — never the laptop agent default), then the
-generated native file, then a clear error naming `refresh-secrets`.
+generated native file, then a clear error naming `refresh-secrets`. When a
+command needs a declared secret that is not available natively, use the
+`secretspec` skill's workflow:
+`secretspec run --scope <scope> --reason "<why>" -- <command>` (live 1Password
+with committed SOPS cache fallback); never print values. `ci` also accepts the
+read-only `WOODPECKER_CI_READER_TOKEN` override for that path, while
+`WOODPECKER_TOKEN` remains the human-only trigger token.
 
 `just refresh-secrets` (in `~/src/btp/dotfiles`) is the only writer of the
 generated native files. It writes atomically as 0600 files, prints names only,
@@ -75,14 +82,14 @@ permission rules and keychain prompts are accident reduction.
 Nogon's MCP server is reached at `https://mcp.jonno.dev/nogon-mcp` through
 agents-gateway with Pocket-ID OAuth in opencode, pi and codex, so those
 clients need no token environment. `.mcp.json` still points at the direct
-`https://search.jonno.dev/mcp` bearer entry, which runs through the existing
-internal MCP wrapper plumbing; the local doist server already runs through the
-wrapper.
+`https://search.jonno.dev/mcp` bearer entry using the existing placeholder
+reference; the local doist server runs `doist-mcp` directly and reads the
+generated doist token file itself.
 
-SOPS and `with-secrets` remain internal plumbing for launchd, GitOps/at-rest
-cluster files, offline caches and existing scripts. They are not a runtime
-credential resolver for agents: do not wrap everyday commands in them, extend
-them to new agent tools, or teach them in agent workflows.
+SOPS/age caches remain the committed offline fallback for SecretSpec and
+GitOps/at-rest cluster files. They are not a place to hand-edit secrets or a
+reason to print values; use the `secretspec` skill, scopes and reasons for
+secret access.
 
 Harness credential matrix and evidence:
 `~/src/btp/dotfiles/docs/agents/harness-credentials.md` (OpenCode, Claude Code

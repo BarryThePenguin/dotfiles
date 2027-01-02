@@ -31,7 +31,8 @@ let
   user = "jonno";
   homeDir = "/Users/jonno";
   dotfilesDir = "${homeDir}/src/btp/dotfiles";
-  withSecrets = "${dotfilesDir}/scripts/with-secrets";
+  secretSpecFile = "${dotfilesDir}/secretspec.toml";
+  secretSpec = lib.getExe pkgs.secretspec;
 
   # Declared binary paths. `hub` comes from the global npm manifest in
   # package.json and `aspire` from the .NET tool manifest in
@@ -65,9 +66,14 @@ let
 
   otelcolAgent = {
     command = cmd [
-      withSecrets
-      "OTEL_CF_ACCESS_CLIENT_ID"
-      "OTEL_CF_ACCESS_CLIENT_SECRET"
+      secretSpec
+      "run"
+      "--file"
+      secretSpecFile
+      "--scope"
+      "otelcol"
+      "--reason"
+      "Run the local OpenTelemetry collector"
       "--"
       otelcolBinary
       "--config"
@@ -91,13 +97,14 @@ let
 
     hub = {
       command = cmd [
-        withSecrets
-        "--profile"
-        "life"
-        "TODOIST_API_TOKEN"
-        "FORGEJO_TOKEN"
-        "CLOUDFLARE_HUB_TOKEN"
-        "CLOUDFLARE_ACCOUNT_ID"
+        secretSpec
+        "run"
+        "--file"
+        secretSpecFile
+        "--scope"
+        "hub-life"
+        "--reason"
+        "Run the home hub launchd agent"
         "--"
         hubBinary
         "serve"
@@ -192,10 +199,14 @@ let
 
     hub = {
       command = cmd [
-        withSecrets
-        "--profile"
-        "work"
-        "GITLAB_TOKEN"
+        secretSpec
+        "run"
+        "--file"
+        secretSpecFile
+        "--scope"
+        "hub-work"
+        "--reason"
+        "Run the work hub launchd agent"
         "--"
         hubBinary
         "serve"

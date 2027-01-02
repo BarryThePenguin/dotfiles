@@ -2,7 +2,7 @@
 # Install the pinned global npm CLIs from package.json/package-lock.json into a
 # deterministic user prefix so launchd can address the bins directly. The Nix
 # node/npm own the runner; normal installs read the generated ~/.npmrc, while
-# bootstrap still supplies the Forgejo npm token through with-secrets in a
+# bootstrap still supplies the Forgejo npm token through SecretSpec in a
 # private temp npmrc so a fresh machine can install before refresh-secrets runs.
 set -euo pipefail
 
@@ -11,7 +11,7 @@ prefix="${NPM_GLOBAL_PREFIX:-$HOME/.local/share/npm-global}"
 manifest="$repo/package.json"
 lockfile="$repo/package-lock.json"
 npm_bin="${NPM_BIN:-npm}"
-with_secrets="${WITH_SECRETS:-$repo/scripts/with-secrets}"
+secret_spec="${SECRETSPEC_BIN:-secretspec}"
 
 if [ ! -f "$manifest" ] || [ ! -f "$lockfile" ]; then
   printf 'install-npm-tools: missing %s or %s\n' "$manifest" "$lockfile" >&2
@@ -33,7 +33,9 @@ registry=https://registry.npmjs.org/
 NPMRC
 chmod 600 "$npmrc"
 
-"$with_secrets" FORGEJO_NPM_TOKEN -- env NPM_CONFIG_USERCONFIG="$npmrc" \
+"$secret_spec" run --file "$repo/secretspec.toml" --scope npm \
+  --reason "Install pinned global npm tools" -- \
+  env NPM_CONFIG_USERCONFIG="$npmrc" \
   "$npm_bin" ci --prefix "$prefix" --omit=dev --no-audit --no-fund
 
 printf 'install-npm-tools: installed %s packages into %s\n' \

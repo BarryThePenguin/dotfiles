@@ -33,10 +33,12 @@ is the only writer (`~/.npmrc`, `~/.config/issue-tools/credentials.json`,
 `~/.config/ci/woodpecker-token`, `~/.config/doist/todoist-token`,
 `~/.pi/agent/auth.json`) and is run
 explicitly on a new machine and after rotating a 1Password item. This is
-least-privilege by default, not an OS boundary against same-UID agents; SOPS
-and `scripts/with-secrets` remain internal plumbing for launchd, GitOps and
-offline caches. Operational commands are `just` recipes (`just --list`), with
-their bash logic in `scripts/`.
+least-privilege by default, not an OS boundary against same-UID agents.
+`secretspec.toml` declares secret names, 1Password references, scopes and the
+live-1Password/SOPS provider chains; `secretspec` serves launchd,
+MCP servers, the `refresh-secrets` writer and the agent skill, while SOPS stays
+the committed offline fallback and GitOps/at-rest store. Operational commands
+are `just` recipes (`just --list`), with their bash logic in `scripts/`.
 
 ## Includes
 

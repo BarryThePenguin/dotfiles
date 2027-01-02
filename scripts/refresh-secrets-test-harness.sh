@@ -11,20 +11,6 @@ cp "$here/refresh-secrets" "$ROOT/dotfiles/scripts/refresh-secrets"
 chmod +x "$ROOT/dotfiles/scripts/refresh-secrets"
 RS="$ROOT/dotfiles/scripts/refresh-secrets"
 
-cat >"$ROOT/dotfiles/scripts/op-map" <<'EOF'
-GITHUB_TOKEN	op://Vault/GitHub/token
-TODOIST_API_TOKEN	op://Vault/Todoist/token
-NOGON__APP__ACCESS_TOKEN	op://Vault/Nogon/token
-FORGEJO_NPM_TOKEN	op://Vault/Forgejo npm read/token
-FORGEJO_TOKEN	op://Vault/Forgejo/token
-WOODPECKER_CI_READER_TOKEN	op://Vault/Woodpecker CI Reader/token
-OPENCODE_API_KEY	op://Vault/OpenCode/token
-OTEL_CF_ACCESS_CLIENT_ID	op://Vault/OTLP/username
-OTEL_CF_ACCESS_CLIENT_SECRET	op://Vault/OTLP/credential
-CLOUDFLARE_ACCOUNT_ID	op://Vault/Cloudflare Account/password
-CLOUDFLARE_HUB_TOKEN	op://Vault/Cloudflare Hub/token
-EOF
-
 cat >"$ROOT/dotfiles/secrets/wakatime.cfg.sops" <<'EOF'
 [settings]
 api_key = wakatime-secret-value
@@ -32,49 +18,50 @@ EOF
 printf 'placeholder\n' >"$ROOT/dotfiles/secrets/dotfiles.env.sops"
 printf 'placeholder\n' >"$ROOT/life/secrets/life.env.sops"
 
-cat >"$TMP/bin/op" <<'EOF'
+cat >"$TMP/bin/secretspec" <<'EOF'
 #!/bin/sh
-printf 'op %s\n' "$*" >> "$STUB_LOG"
-[ "${OP_MODE:-ok}" = ok ] || { echo "op: locked" >&2; exit 1; }
-if [ "${OP_FAIL_REF:-}" = "$2" ]; then echo "op: failed" >&2; exit 1; fi
-case "$2" in
-  "op://Vault/GitHub/token") printf 'github-live-secret' ;;
-  "op://Vault/Todoist/token")
+printf 'secretspec %s\n' "$*" >> "$STUB_LOG"
+[ "${SECRETSPEC_MODE:-ok}" = ok ] || { echo "secretspec: unavailable" >&2; exit 1; }
+for last do :; done
+if [ "${SECRETSPEC_FAIL_SECRET:-}" = "$last" ]; then echo "secretspec: failed" >&2; exit 1; fi
+case "$last" in
+  GITHUB_TOKEN) printf 'github-live-secret' ;;
+  TODOIST_API_TOKEN)
     case "${TODOIST_VALUE:-ok}" in
       empty) ;;
       newline) printf 'line1\nline2' ;;
       *) printf 'todoist-live-secret' ;;
     esac ;;
-  "op://Vault/Nogon/token") printf 'nogon-live-secret' ;;
-  "op://Vault/Forgejo npm read/token")
+  NOGON__APP__ACCESS_TOKEN) printf 'nogon-live-secret' ;;
+  FORGEJO_NPM_TOKEN)
     case "${NPM_VALUE:-ok}" in
       empty) ;;
       newline) printf 'line1\nline2' ;;
       *) printf 'npm-live-read-token-9f3a' ;;
     esac ;;
-  "op://Vault/Forgejo/token")
+  FORGEJO_TOKEN)
     case "${FORGEJO_VALUE:-ok}" in
       empty) ;;
       newline) printf 'line1\nline2' ;;
       *) printf 'forgejo-live-secret' ;;
     esac ;;
-  "op://Vault/Woodpecker CI Reader/token")
+  WOODPECKER_CI_READER_TOKEN)
     case "${WOODPECKER_VALUE:-ok}" in
       empty) ;;
       newline) printf 'line1\nline2' ;;
       *) printf 'woodpecker-reader-live-token' ;;
     esac ;;
-  "op://Vault/OpenCode/token")
+  OPENCODE_API_KEY)
     case "${OPENCODE_VALUE:-ok}" in
       empty) ;;
       newline) printf 'line1\nline2' ;;
       *) printf 'opencode-live-secret' ;;
     esac ;;
-  "op://Vault/OTLP/username") printf 'otel-id-live-secret' ;;
-  "op://Vault/OTLP/credential") printf 'otel-secret-live-secret' ;;
-  "op://Vault/Cloudflare Account/password") printf 'cf-account-live-id' ;;
-  "op://Vault/Cloudflare Hub/token") printf 'cf-hub-live-secret' ;;
-  *) echo "op: item not found" >&2; exit 1 ;;
+  OTEL_CF_ACCESS_CLIENT_ID) printf 'otel-id-live-secret' ;;
+  OTEL_CF_ACCESS_CLIENT_SECRET) printf 'otel-secret-live-secret' ;;
+  CLOUDFLARE_ACCOUNT_ID) printf 'cf-account-live-id' ;;
+  CLOUDFLARE_HUB_TOKEN) printf 'cf-hub-live-secret' ;;
+  *) echo "secretspec: secret not found" >&2; exit 1 ;;
 esac
 EOF
 cat >"$TMP/bin/sops" <<'EOF'
@@ -91,7 +78,7 @@ case "$1" in
   *) echo "sops: unexpected args" >&2; exit 1 ;;
 esac
 EOF
-chmod +x "$TMP/bin/op" "$TMP/bin/sops"
+chmod +x "$TMP/bin/secretspec" "$TMP/bin/sops"
 
 fail=0
 # run [VAR=val ...] -- : VAR=val pairs join refresh-secrets's environment.

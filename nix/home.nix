@@ -29,6 +29,7 @@ let
 
   baseEnv = {
     BTP_AGENT_PATH = agentPath;
+    SECRETSPEC_FILE = "${config.home.homeDirectory}/src/btp/dotfiles/secretspec.toml";
     EDITOR = "code";
     # Package-manager pins (package.json + Renovate) own opencode's version.
     OPENCODE_DISABLE_AUTOUPDATE = "true";

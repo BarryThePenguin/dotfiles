@@ -102,6 +102,7 @@
             nodejs_26
             nixfmt
             prettier
+            secretspec
             shellcheck
           ];
         };

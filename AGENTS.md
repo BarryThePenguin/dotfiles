@@ -55,7 +55,7 @@ home/zsh/         shell fragments rendered into the Home Manager zsh config
   `just dotfiles-audit` (`scripts/dotfiles-audit`) so the drift check stays
   clean. The old `symlink-each`/`template`/`merge` modes are preserved.
 - launchd agents live in `nix/darwin.nix` (`launchd.user.agents`) and run
-  declared binaries plus `scripts/with-secrets` (internal plumbing) — no shim
+  declared binaries through `secretspec run --file … --scope …` — no shim
   directory.
 - `docs/adr/0001-adopt-nix-darwin.md` records the daemon-ownership decision,
   the Homebrew reconciliation and the measured nixpkgs availability table;
@@ -68,10 +68,10 @@ home/zsh/         shell fragments rendered into the Home Manager zsh config
   Nix npm into `~/.local/share/npm-global` (bins in
   `~/.local/share/npm-global/node_modules/.bin`). Normal npm/pnpm use reads the
   generated `~/.npmrc`; the bootstrap install script still obtains
-  `FORGEJO_NPM_TOKEN` through internal `scripts/with-secrets` in a private
-  npmrc and never writes it to a tracked file or output, so a fresh machine can
-  install before `just refresh-secrets` runs. Renovate updates the manifest
-  through the shared `local>btp/renovate-config` preset.
+  `FORGEJO_NPM_TOKEN` through `secretspec run --file secretspec.toml --scope
+npm` in a private npmrc and never writes it to a tracked file or output, so a
+  fresh machine can install before `just refresh-secrets` runs. Renovate
+  updates the manifest through the shared `local>btp/renovate-config` preset.
 - `.config/dotnet-tools.json` pins the .NET tools (`dotnet-ef`, `aspire`);
   `scripts/install-dotnet-tools` installs them into
   `~/.local/share/dotnet-tools`. Renovate updates the bare versions, and the
@@ -102,10 +102,13 @@ Run
 
 ## Secrets
 
-1Password is the single source of truth. `op` resolves live values and the age
-key stays in the login keychain (`SOPS_AGE_KEY_CMD` in `home/zsh/env.zsh`; the
-keychain service name is a historical convention). `scripts/op-map` lists each
-secret name and its 1Password item/field reference.
+1Password is the single source of truth. `secretspec.toml` is the estate-wide
+declaration of secret names, 1Password item/field references, scope membership
+and provider chains; `secretspec` resolves live values through `op` and falls
+back to the committed SOPS/age caches. The age key stays in the login keychain
+(`SOPS_AGE_KEY_CMD` in `home/zsh/env.zsh` and in the manifest's cache provider
+URIs; the keychain service name is a historical convention). Interactive shells
+export `SECRETSPEC_FILE` pointing at this repo's `secretspec.toml`.
 
 ### Credential model
 
@@ -120,9 +123,16 @@ is least-privilege by default, not an OS boundary or containment: same-UID
 agents can reach anything the human can if they look, and harness permission
 rules or keychain prompts are accident reduction.
 
+- The `secretspec` agent skill teaches the SecretSpec workflow. When a command
+  needs a declared secret, an agent may run
+  `secretspec run --file ~/src/btp/dotfiles/secretspec.toml --scope <scope>
+--reason "<why>" -- <command>` so only that scope's secrets reach the child.
+  Prefer the existing native files for ordinary commands; never print values.
 - `scripts/refresh-secrets` is the only writer of generated native files. Run
   it explicitly with `just refresh-secrets` on a new machine and after
-  rotation: update the 1Password item, then rerun. It materialises:
+  rotation: update the 1Password item, then rerun. It resolves forced live
+  values with `secretspec get --file secretspec.toml --provider onepassword`
+  and materialises:
   - `~/.npmrc` with the literal read-only `FORGEJO_NPM_TOKEN` (no environment
     interpolation and no publish credential);
   - `${XDG_CONFIG_HOME:-$HOME/.config}/ci/woodpecker-token` for the read-only
@@ -150,33 +160,33 @@ rules or keychain prompts are accident reduction.
   credential in a file-backed store; OpenCode (V2 database/OAuth), Claude Code
   (OAuth/keychain) and Codex (harness login) are harness-managed and get no
   generated credential file.
-- MCP configs are not generated. Local stdio servers launch through
-  `scripts/with-secrets` (internal plumbing; no secret is stored in the repo
-  or Nix configuration) and remote servers use harness OAuth or an existing
-  placeholder reference.
+- MCP configs are not generated. Local stdio servers resolve their own
+  credentials (`doist-mcp` reads the generated doist token file, no secret is
+  stored in the repo or Nix configuration) and remote servers use harness OAuth
+  or an existing placeholder reference.
 - Caches are committed ciphertext (`.sops.yaml` sets the age recipient); never
   commit plaintext or gitignore the caches.
-- Known refresh gap: 1Password has no item for `CLOUDFLARE_HUB_TOKEN` yet (its
-  life cache value was seeded from the previous age cache). Create
-  `Cloudflare Hub Token` (field `token`) in the Homelab vault so
-  `refresh-secrets` can refresh the life cache; until then it leaves the life
-  cache unchanged and exits non-zero naming the missing secret.
+- Known refresh gap (verify before relying on it): if 1Password has no item for
+  `CLOUDFLARE_HUB_TOKEN`, create `Cloudflare Hub Token` (field `token`) in the
+  Homelab vault so `refresh-secrets` can refresh the life cache; until then it
+  leaves the life cache unchanged and exits non-zero naming the missing secret.
 
-### Internal plumbing (not an agent workflow)
+### SecretSpec and SOPS
 
-`scripts/with-secrets` and the committed SOPS/age caches remain internal
-plumbing for launchd, GitOps/at-rest cluster files, offline caches and
-existing scripts. They are not an agent workflow or a runtime credential
-resolver: do not wrap everyday commands in `with-secrets`, extend it to new
-agent tools, or teach it in agent workflows. Options and operator behaviour
-live in the script and its `--help`.
+`secretspec.toml` and the committed SOPS/age caches back launchd, MCP, agent
+scopes and native-file refresh. Probe access with
+`secretspec check --file secretspec.toml --scope <scope> --explain --reason …`
+without printing values; `secretspec audit` shows this machine's access log.
+The 1Password provider uses the existing `op` desktop integration.
 
-`scripts/with-secrets.test.sh` and `scripts/refresh-secrets.test.sh` are the
-hermetic black-box tests run by `hk check --all`; `hk.pkl`'s shellcheck step
-lists the extensionless scripts explicitly.
+`scripts/refresh-secrets.test.sh` (stubbed `secretspec`/`sops`) is the hermetic
+black-box test run by `hk check --all`; `hk.pkl`'s shellcheck step lists the
+extensionless scripts explicitly. Homelab, life and review declare their own
+scopes/manifests or resolve their own credentials; the previous `with-secrets`
+wrapper and `op-map` are gone.
 
-Accepted losses from the previous secret broker: its audit log, generic
-lease listing, secret scan command and MCP `request_secret` tool.
+The accepted losses from the previous secret broker remain: no generic lease
+listing, secret scan command or MCP `request_secret` tool.
 
 ## Verify
 

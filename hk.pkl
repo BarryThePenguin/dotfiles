@@ -12,7 +12,6 @@ local linters = new Mapping<String, Step> {
             "scripts/*.sh",
             "scripts/net-check",
             "scripts/net-fix",
-            "scripts/with-secrets",
             "scripts/refresh-secrets",
             "scripts/bootstrap-repos",
             "scripts/darwin-switch",
@@ -37,17 +36,6 @@ local linters = new Mapping<String, Step> {
         glob = List("scripts/retro-dump-session", "scripts/retro-dump-session.test.sh")
         check = "scripts/retro-dump-session.test.sh"
     }
-    // with-secrets resolves live/cached secrets. Its hermetic stub test guards
-    // filtering, fallback, temp-file cleanup, profile separation and loud failure.
-    ["with_secrets_test"] = new Step {
-        glob = List(
-            "scripts/with-secrets",
-            "scripts/with-secrets.test.sh",
-            "scripts/refresh-secrets",
-            "scripts/op-map"
-        )
-        check = "scripts/with-secrets.test.sh"
-    }
     // refresh-secrets materialises the SOPS caches, ~/.wakatime.cfg and native
     // credential files such as ~/.npmrc. Its hermetic stub test guards literal
     // generation, atomic failure, modes and names-only output.
@@ -56,7 +44,7 @@ local linters = new Mapping<String, Step> {
             "scripts/refresh-secrets",
             "scripts/refresh-secrets.test.sh",
             "scripts/refresh-secrets-test-harness.sh",
-            "scripts/op-map"
+            "secretspec.toml"
         )
         check = "scripts/refresh-secrets.test.sh"
     }

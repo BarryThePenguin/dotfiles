@@ -1,3 +1,14 @@
 [gitlab]
-# Work profile: the item lives in 1Password; verify this reference on the work machine.
-token_command = ["op", "read", "op://Jonno/Showpad Gitlab/token"]
+# Work profile: the token lives in 1Password and is declared in dotfiles'
+# secretspec.toml as GITLAB_API_TOKEN.
+token_command = [
+  "secretspec",
+  "get",
+  "--file",
+  "/Users/jonno/src/btp/dotfiles/secretspec.toml",
+  "--provider",
+  "onepassword",
+  "--reason",
+  "Read the GitLab API token for code review",
+  "GITLAB_API_TOKEN",
+]

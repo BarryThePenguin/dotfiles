@@ -4,7 +4,9 @@ Which agent harness credentials originate in 1Password, which native
 file-backed locations accept them, and how generated state is verified.
 `scripts/refresh-secrets` (run as `just refresh-secrets` in dotfiles) is the
 only writer of generated credentials; harness-managed OAuth tokens and
-keychain logins are never touched.
+keychain logins are never touched. `secretspec.toml` is the single declaration
+of secret names, 1Password references, scopes and provider chains; SecretSpec
+resolves live 1Password values with committed SOPS/age cache fallback.
 
 ## Credential contract
 
@@ -13,9 +15,12 @@ Estate-owned tools resolve a non-empty explicit environment override first
 generated native file, then fail with a clear error naming `refresh-secrets`.
 Third-party tools keep their native mechanisms (`gh` keychain, git credential
 helper, kube exec plugin, npm user config, harness OAuth/keychain). Agents run
-ordinary commands and never wrap them in `with-secrets` or `op`; SOPS and
-`with-secrets` remain internal plumbing for launchd, GitOps/at-rest cluster
-files and offline caches, not a runtime resolver for agents.
+ordinary commands; when a declared secret is needed and the native file is not
+the route, the `secretspec` skill teaches
+`secretspec run --file secretspec.toml --scope <scope> --reason "<why>" -- ...`
+so only that scope's secrets reach the child. The SOPS caches remain the
+committed offline fallback inside the SecretSpec provider chains and for
+GitOps/at-rest cluster files.
 
 This model is least-privilege by default, not an OS boundary or containment:
 same-UID agents can reach anything the human can if they go looking. Harness
@@ -65,6 +70,9 @@ bare against their own harness-managed state and get no generated file.
 
 ## Operator refresh and rotation
 
+- `secretspec.toml` is the manifest for `refresh-secrets` live 1Password values;
+  `scripts/refresh-secrets` forces `--provider onepassword` so a cache fallback
+  never masks a missing or locked source.
 - Run `just refresh-secrets` in dotfiles on a new machine and after changing a
   1Password item: rotation is update the item in 1Password, then
   `just refresh-secrets`.
@@ -81,18 +89,18 @@ bare against their own harness-managed state and get no generated file.
   `${XDG_CONFIG_HOME:-$HOME/.config}/doist/todoist-token` and
   `~/.pi/agent/auth.json` exist with mode `0600`, without reading or comparing
   their values.
-- Hermetic tests: `scripts/refresh-secrets.test.sh` and
-  `scripts/verify-machine.test.sh` cover generation, merging, failure
-  preservation, modes, names-only output and existence/mode verification.
+- Hermetic tests: `scripts/refresh-secrets.test.sh` (with stubbed `secretspec`
+  and `sops`) and `scripts/verify-machine.test.sh` cover generation, merging,
+  failure preservation, modes, names-only output and existence/mode
+  verification.
 
 ## MCP client configuration
 
-Existing MCP client configs launch local stdio servers through
-`scripts/with-secrets` (internal plumbing; no secret is stored in the repo or
-Nix configuration) and remote servers use harness OAuth or an existing
-placeholder environment reference. `refresh-secrets` generates no MCP
-configuration, so no secret is written into tracked or Nix-store-managed
-files.
+Local stdio MCP servers resolve their own credentials — `doist-mcp` reads the
+generated doist token file directly (no secret is stored in the repo or Nix
+configuration); remote servers use harness OAuth or an existing placeholder
+environment reference. `refresh-secrets` generates no MCP configuration, so no
+secret is written into tracked or Nix-store-managed files.
 
 ## Evidence (2027-01-01, names and types only)
 

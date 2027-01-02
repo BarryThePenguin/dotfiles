@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016 # single-quoted ${ checks are deliberate
 # shellcheck disable=SC2088 # test descriptions quote the displayed ~/. paths
-# Black-box tests for scripts/refresh-secrets. Hermetic: stubbed op and sops on
+# Black-box tests for scripts/refresh-secrets. Hermetic: stubbed secretspec and sops on
 # a private PATH, temporary HOME and temp repo tree. No 1Password, no network,
 # no real secrets.
 set -uo pipefail
@@ -83,6 +83,9 @@ has "$ROOT/dotfiles/secrets/dotfiles.env.sops" "GITHUB_TOKEN=github-live-secret"
   "dotfiles cache refreshed"
 has "$ROOT/life/secrets/life.env.sops" "CLOUDFLARE_HUB_TOKEN=cf-hub-live-secret" \
   "life cache refreshed"
+has "$TMP/log" \
+  "secretspec get --file $ROOT/dotfiles/secretspec.toml --provider onepassword" \
+  "refresh resolves live through SecretSpec's 1Password provider"
 t "~/.wakatime.cfg mode is 600" 600 "$(mode_of "$HOME/.wakatime.cfg")"
 t "~/.wakatime.cfg materialised from cache" \
   "$(cat "$ROOT/dotfiles/secrets/wakatime.cfg.sops")" "$(cat "$HOME/.wakatime.cfg")"
@@ -139,14 +142,14 @@ credentials_preserved() { # credentials_preserved <name>
 }
 
 seed_npmrc
-run OP_FAIL_REF="op://Vault/Forgejo npm read/token" --
-if [ "$RC" != 0 ]; then ok "failed op read exits non-zero"; else
-  printf '  FAIL  failed op read exits non-zero: rc=0\n'; fail=1; fi
-npmrc_preserved "failed op read"
-err_has "FORGEJO_NPM_TOKEN" "failed op read error names secret"
-err_has "~/.npmrc unchanged" "failed op read error names file"
-no_values_leaked "failed op read prints no secret values"
-home_clean "failed op read leaves no temp files in HOME"
+run SECRETSPEC_FAIL_SECRET=FORGEJO_NPM_TOKEN --
+if [ "$RC" != 0 ]; then ok "failed secret resolution exits non-zero"; else
+  printf '  FAIL  failed secret resolution exits non-zero: rc=0\n'; fail=1; fi
+npmrc_preserved "failed secret resolution"
+err_has "FORGEJO_NPM_TOKEN" "failed secret resolution error names secret"
+err_has "~/.npmrc unchanged" "failed secret resolution error names file"
+no_values_leaked "failed secret resolution prints no secret values"
+home_clean "failed secret resolution leaves no temp files in HOME"
 
 seed_npmrc
 run NPM_VALUE=empty --
@@ -169,15 +172,15 @@ no_values_leaked "newline token prints no secret values"
 home_clean "newline token leaves no temp files in HOME"
 
 seed_credentials
-run OP_FAIL_REF="op://Vault/Forgejo/token" --
-if [ "$RC" != 0 ]; then ok "failed forgejo op read exits non-zero"; else
-  printf '  FAIL  failed forgejo op read exits non-zero: rc=0\n'; fail=1; fi
-credentials_preserved "failed forgejo op read"
-err_has "FORGEJO_TOKEN" "failed forgejo op read error names secret"
+run SECRETSPEC_FAIL_SECRET=FORGEJO_TOKEN --
+if [ "$RC" != 0 ]; then ok "failed forgejo secret resolution exits non-zero"; else
+  printf '  FAIL  failed forgejo secret resolution exits non-zero: rc=0\n'; fail=1; fi
+credentials_preserved "failed forgejo secret resolution"
+err_has "FORGEJO_TOKEN" "failed forgejo secret resolution error names secret"
 err_has "~/.config/issue-tools/credentials.json unchanged" \
-  "failed forgejo op read error names file"
-no_values_leaked "failed forgejo op read prints no secret values"
-home_clean "failed forgejo op read leaves no temp files in HOME"
+  "failed forgejo secret resolution error names file"
+no_values_leaked "failed forgejo secret resolution prints no secret values"
+home_clean "failed forgejo secret resolution leaves no temp files in HOME"
 
 seed_credentials
 run FORGEJO_VALUE=empty --
@@ -230,7 +233,7 @@ todoist_failure() { # todoist_failure <name> <env-pair>
   home_clean "$1 leaves no temp files in HOME"
 }
 
-todoist_failure "failed todoist op read" "OP_FAIL_REF=op://Vault/Todoist/token"
+todoist_failure "failed todoist secret resolution" "SECRETSPEC_FAIL_SECRET=TODOIST_API_TOKEN"
 todoist_failure "empty todoist token" "TODOIST_VALUE=empty"
 todoist_failure "newline todoist token" "TODOIST_VALUE=newline"
 out_has "contains a newline" "newline todoist token error names reason"
@@ -264,8 +267,8 @@ ci_failure() { # ci_failure <name> <env-pair>
   home_clean "$1 leaves no temp files in HOME"
 }
 
-ci_failure "failed woodpecker op read" \
-  "OP_FAIL_REF=op://Vault/Woodpecker CI Reader/token"
+ci_failure "failed woodpecker secret resolution" \
+  "SECRETSPEC_FAIL_SECRET=WOODPECKER_CI_READER_TOKEN"
 ci_failure "empty woodpecker token" "WOODPECKER_VALUE=empty"
 ci_failure "newline woodpecker token" "WOODPECKER_VALUE=newline"
 out_has "contains a newline" "newline woodpecker token error names reason"
@@ -322,15 +325,15 @@ t "merged pi auth dir mode is 700" 700 "$(mode_of "$HOME/.pi/agent")"
 no_values_leaked "merged pi auth prints no secret values"
 
 seed_pi_auth
-run OP_FAIL_REF="op://Vault/OpenCode/token" --
-if [ "$RC" != 0 ]; then ok "failed opencode op read exits non-zero"; else
-  printf '  FAIL  failed opencode op read exits non-zero: rc=0\n'; fail=1; fi
-pi_auth_preserved "failed opencode op read"
-err_has "OPENCODE_API_KEY" "failed opencode op read error names secret"
+run SECRETSPEC_FAIL_SECRET=OPENCODE_API_KEY --
+if [ "$RC" != 0 ]; then ok "failed opencode secret resolution exits non-zero"; else
+  printf '  FAIL  failed opencode secret resolution exits non-zero: rc=0\n'; fail=1; fi
+pi_auth_preserved "failed opencode secret resolution"
+err_has "OPENCODE_API_KEY" "failed opencode secret resolution error names secret"
 err_has "~/.pi/agent/auth.json unchanged" \
-  "failed opencode op read error names file"
-no_values_leaked "failed opencode op read prints no secret values"
-home_clean "failed opencode op read leaves no temp files in HOME"
+  "failed opencode secret resolution error names file"
+no_values_leaked "failed opencode secret resolution prints no secret values"
+home_clean "failed opencode secret resolution leaves no temp files in HOME"
 
 seed_pi_auth
 run OPENCODE_VALUE=empty --

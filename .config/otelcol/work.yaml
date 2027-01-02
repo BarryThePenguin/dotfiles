@@ -6,7 +6,7 @@
 # Work telemetry from other apps deliberately never reaches the homelab.
 #
 # The homelab Access credentials exist only in this process: the launchd agent
-# runs it via with-secrets with OTEL_CF_ACCESS_CLIENT_ID and
+# runs it through SecretSpec's otelcol scope with OTEL_CF_ACCESS_CLIENT_ID and
 # OTEL_CF_ACCESS_CLIENT_SECRET.
 # Dashboard: aspire-dashboard launchd agent, UI on http://localhost:18888.
 # Collector and its access rules: homelab/docs/otel-collector.md.
